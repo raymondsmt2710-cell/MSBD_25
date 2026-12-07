@@ -8,16 +8,28 @@
 
     $peran = $pengguna?->role?->value ?? (string) $pengguna?->role;
 
+    // Menu guru disamakan dengan layout dashboard supaya navbar tidak berubah
+    // saat berpindah dari beranda guru ke /kas atau /denah. Keuangan Kelas
+    // hanya muncul bila guru tersebut wali kelas dari kelas aktif mana pun.
+    $punyaKas = $pengguna && app(\App\Support\Akses::class)->punyaKas($pengguna);
+
+    $navigasiGuru = [
+        ['label' => 'Beranda', 'route' => 'guru.beranda', 'aktif' => 'guru.beranda'],
+        ['label' => 'Presensi', 'route' => 'guru.presensi.index', 'aktif' => 'guru.presensi.*'],
+        ['label' => 'Perangkat', 'route' => 'perangkat.index', 'aktif' => 'perangkat.*'],
+    ];
+
+    if ($punyaKas) {
+        $navigasiGuru[] = ['label' => 'Keuangan Kelas', 'route' => 'kas.index', 'aktif' => 'kas.*'];
+    }
+
+    $navigasiGuru[] = ['label' => 'Denah', 'route' => 'denah.index', 'aktif' => 'denah.*'];
+
     $navigasi = match ($peran) {
 
 
         'admin' => [],
-        'guru' => [
-            ['label' => 'Beranda', 'route' => 'guru.beranda', 'aktif' => 'guru.beranda'],
-            ['label' => 'Presensi', 'route' => 'guru.presensi.index', 'aktif' => 'guru.presensi.*'],
-            ['label' => 'Keuangan Kelas', 'route' => 'kas.index', 'aktif' => 'kas.*'],
-            ['label' => 'Denah', 'route' => 'denah.index', 'aktif' => 'denah.*'],
-        ],
+        'guru' => $navigasiGuru,
         'siswa', 'bendahara_kas' => [
             ['label' => 'Beranda', 'route' => 'siswa.beranda', 'aktif' => 'siswa.beranda'],
             ['label' => 'Presensi', 'route' => 'siswa.presensi.index', 'aktif' => 'siswa.presensi.*'],

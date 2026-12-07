@@ -38,6 +38,7 @@
 
         'admin' => [
             ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'aktif' => 'admin.dashboard', 'ikon' => 'grid-3x3'],
+            ['label' => 'Rapat',     'route' => 'siswa.rapat.index', 'aktif' => 'siswa.rapat.*',  'ikon' => 'calendar-week'],
         ],
         default => [],
     };

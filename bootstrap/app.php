@@ -40,8 +40,6 @@ return Application::configure(basePath: dirname(__DIR__))
             
             PastikanAkunAktif::class,
             DBDynamicConnection::class,
-            
-            PastikanAkunAktif::class,
         ]);
 
         $middleware->alias([

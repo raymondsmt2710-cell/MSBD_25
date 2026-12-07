@@ -34,9 +34,9 @@ class User extends Authenticatable
     }
 
     
-    public function getRememberTokenName(): string
+    public function getRememberTokenName(): ?string
     {
-        return '';
+        return null;
     }
 
     public function siswa(): HasOne

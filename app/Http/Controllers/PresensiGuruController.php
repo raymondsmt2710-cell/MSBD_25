@@ -238,12 +238,14 @@ class PresensiGuruController extends Controller
             ->orderByDesc('id_token')
             ->first();
 
+        $sudahBerakhir = \Carbon\Carbon::parse($sesi->tanggal.' '.$sesi->jam_selesai)->isPast();
+
         $qrSvg = null;
-        if ($token && $sesi->status === 'dibuka') {
+        if ($token && $sesi->status === 'dibuka' && ! $sudahBerakhir) {
             $qrSvg = $this->svgQr(route('siswa.presensi.konfirmasi', $token->kode_token));
         }
 
-        return view('guru.presensi.sesi', compact('sesi', 'siswa', 'token', 'qrSvg'));
+        return view('guru.presensi.sesi', compact('sesi', 'siswa', 'token', 'qrSvg', 'sudahBerakhir'));
     }
 
     private function svgQr(string $isi): string
@@ -259,7 +261,9 @@ class PresensiGuruController extends Controller
     {
         $sesi = $this->sesiMilik($idSesi);
 
-        if ($sesi->status !== 'dibuka') {
+        $sudahBerakhir = \Carbon\Carbon::parse($sesi->tanggal.' '.$sesi->jam_selesai)->isPast();
+
+        if ($sesi->status !== 'dibuka' || $sudahBerakhir) {
             return response()->json(['status' => 'DITUTUP']);
         }
 
@@ -323,6 +327,12 @@ class PresensiGuruController extends Controller
     public function manual(Request $request, int $idSesi)
     {
         $sesi = $this->sesiMilik($idSesi);
+
+        abort_unless(
+            in_array($sesi->status, ['dibuka', 'ditutup'], true),
+            422,
+            'Status sesi tidak valid untuk koreksi presensi.',
+        );
 
         $data = $request->validate([
             'id_siswa' => 'required|integer',

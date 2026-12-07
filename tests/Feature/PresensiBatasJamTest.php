@@ -12,6 +12,15 @@ class PresensiBatasJamTest extends TestCase
 {
     use DatabaseTruncation;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (now()->dayOfWeek === 0) {
+            $this->markTestSkipped('Jadwal pelajaran hanya tersedia Senin-Sabtu.');
+        }
+    }
+
     private function buatGuru(string $username = 'jam_guru'): User
     {
         $idUser = DB::table('users')->insertGetId([

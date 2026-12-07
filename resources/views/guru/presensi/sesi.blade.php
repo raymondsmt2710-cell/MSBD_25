@@ -12,7 +12,11 @@
     <div class="kartu">
         <div class="grid grid-2" style="align-items:center">
             <div id="qr" style="background:#fff;display:flex;align-items:center;justify-content:center;min-height:280px">
-                @if ($qrSvg)
+                @if ($sudahBerakhir)
+                    <span style="color:#b45309;font-size:13px;text-align:center">
+                        Jam sesi sudah berakhir. Tutup sesi untuk mencatat siswa yang belum hadir.
+                    </span>
+                @elseif ($qrSvg)
                     {!! $qrSvg !!}
                 @else
                     <span style="color:#b91c1c;font-size:13px">QR belum tersedia. Muat ulang halaman.</span>
@@ -20,10 +24,12 @@
             </div>
 
             <div>
-                <p style="font-size:13px;color:#4b5563;line-height:1.7;margin-top:0">
-                    Siswa memindai QR ini. QR berlaku sampai jam selesai dan tidak berganti.
-                </p>
-                @if ($token)
+                @if (! $sudahBerakhir)
+                    <p style="font-size:13px;color:#4b5563;line-height:1.7;margin-top:0">
+                        Siswa memindai QR ini. QR berlaku sampai jam selesai dan tidak berganti.
+                    </p>
+                @endif
+                @if ($token && ! $sudahBerakhir)
                     <p class="kecil" style="margin-top:0">
                         Berlaku sampai {{ \Carbon\Carbon::parse($token->kedaluwarsa_pada)->format('H:i') }}
                     </p>
@@ -96,7 +102,7 @@
     </div>
 </div>
 
-@if ($sesi->status === 'dibuka')
+@if ($sesi->status === 'dibuka' && ! $sudahBerakhir)
 @push('skrip')
 <script>
 

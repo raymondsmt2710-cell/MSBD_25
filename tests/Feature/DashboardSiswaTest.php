@@ -381,6 +381,12 @@ class DashboardSiswaTest extends TestCase
     {
 
 
+        $hariIni = strtolower(\Illuminate\Support\Carbon::today()->locale('id')->isoFormat('dddd'));
+
+        if (! in_array($hariIni, ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'], true)) {
+            $this->markTestSkipped('Hari ini Minggu: ENUM jadwal_pelajaran.hari tidak memuat minggu.');
+        }
+
         $user = $this->buatSiswa('Siswa Jadwal', '20260101');
         $idSiswa = $user->siswa->id_siswa;
 
@@ -391,7 +397,7 @@ class DashboardSiswaTest extends TestCase
             'id_mapel' => $idMapel,
             'id_guru' => $idGuru,
             'semester' => 'ganjil',
-            'hari' => strtolower(\Illuminate\Support\Carbon::today()->locale('id')->isoFormat('dddd')),
+            'hari' => $hariIni,
             'jam_mulai' => '07:30:00',
             'jam_selesai' => '09:00:00',
         ]);

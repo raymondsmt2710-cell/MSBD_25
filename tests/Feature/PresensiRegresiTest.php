@@ -264,6 +264,10 @@ class PresensiRegresiTest extends TestCase
 
     public function test_penghitung_belum_di_qr_sama_dengan_tampilan_awal(): void
     {
+        if (now()->dayOfWeek === 0) {
+            $this->markTestSkipped('Jadwal pelajaran hanya tersedia Senin-Sabtu.');
+        }
+
         $guru = $this->buatGuru('pr_hitung');
         $idGuru = DB::table('guru')->where('id_user', $guru->id_user)->value('id_guru');
 
@@ -283,7 +287,9 @@ class PresensiRegresiTest extends TestCase
         $idJadwal = DB::table('jadwal_pelajaran')->insertGetId([
             'id_kelas' => $idKelas, 'id_mapel' => $idMapel, 'id_guru' => $idGuru,
             'semester' => 'ganjil',
-            'hari' => 'senin', 'jam_mulai' => '07:00:00', 'jam_selesai' => '08:00:00',
+            'hari' => ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'][now()->dayOfWeek - 1],
+            'jam_mulai' => now()->copy()->subMinutes(10)->format('H:i:s'),
+            'jam_selesai' => now()->copy()->addMinutes(50)->format('H:i:s'),
         ]);
 
 

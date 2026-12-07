@@ -11,8 +11,9 @@ class PindahPosisiRequest extends FormRequest
     public function authorize(): bool
     {
         $posisi = $this->route('posisi');
+        $kelas = $posisi?->denah?->kelas;
 
-        return $posisi ? Gate::allows('denah.kelola-kursi', $posisi->denah->kelas) : false;
+        return $kelas !== null && Gate::allows('denah.kelola-kursi', $kelas);
     }
 
 

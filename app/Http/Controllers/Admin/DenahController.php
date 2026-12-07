@@ -302,10 +302,14 @@ class DenahController extends AdminController
         // 2b. Parkir dulu di luar grid agar tidak menabrak unique
         // (id_denah, baris, kolom, sisi) saat dua murid bertukar tempat.
         // baris/kolom bertipe tinyint unsigned, jadi parkir memakai baris 0
-        // dan kolom yang berbeda-beda (0, 1, 2, ...) supaya tidak saling bentrok.
+        // dan kolom 0..N dengan sisi bergantian supaya tidak saling bentrok.
         foreach ($pindah as $i => $item) {
             DB::table('posisi_duduk')->where('id_posisi', $item['id_posisi'])
-                ->update(['baris' => 0, 'kolom' => $i]);
+                ->update([
+                    'baris' => 0,
+                    'kolom' => intdiv($i, 2),
+                    'sisi' => $i % 2 === 0 ? 'kiri' : 'kanan',
+                ]);
         }
 
         // 2c. Baru pindahkan ke posisi akhir.

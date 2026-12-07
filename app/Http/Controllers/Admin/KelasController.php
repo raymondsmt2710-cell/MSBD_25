@@ -139,7 +139,7 @@ class KelasController extends AdminController
             DB::table('anggota_kelas')->insert($siswa->map(fn ($id) => [
                 'id_kelas' => $kelas->id_kelas,
                 'id_siswa' => $id,
-                'no_absen' => min(++$nomor, 255),
+                'no_absen' => $nomor < 255 ? ++$nomor : null,
             ])->all());
 
             return $siswa->count();

@@ -18,6 +18,8 @@ class RuanganSekolahController extends Controller
 
     public function data(Request $request): JsonResponse
     {
+        Gate::authorize('denah.kelola-ruangan');
+
         $ruangan = collect($this->denah->ruangan())
             ->when($request->filled('gedung'), fn ($items, $gedung) => $items->where('gedung', $gedung))
             ->when($request->filled('lantai'), fn ($items, $lantai) => $items->where('lantai', (int) $lantai))

@@ -19,8 +19,8 @@ class SimpanDenahRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'jumlah_baris' => ['required', 'integer', 'min:1', 'max:12'],
-            'jumlah_kolom' => ['required', 'integer', 'min:1', 'max:10'],
+            'jumlah_baris' => ['required', 'integer', 'min:1', 'max:15'],
+            'jumlah_kolom' => ['required', 'integer', 'min:1', 'max:15'],
             'posisi_meja_guru' => ['required', Rule::in(['depan_kiri', 'depan_tengah', 'depan_kanan'])],
             'posisi_pintu' => ['required', Rule::in(['kiri', 'kanan', 'belakang'])],
         ];

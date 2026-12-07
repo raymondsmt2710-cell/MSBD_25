@@ -49,4 +49,18 @@ class HasilTest extends TestCase
             ->assertOk()
             ->assertSee('Terbanyak');
     }
+
+    public function test_pengelola_melihat_hasil_sementara_saat_berlangsung(): void
+    {
+        $d = $this->seedPemilihanBerlangsung();
+        DB::statement('CALL sp_rekam_suara(?,?,?,@x)', [$d['id_pemilihan'], $d['id_siswa'][0], $d['id_kandidat'][0]]);
+
+        $this->actingAs($this->userDari($d['id_admin']))
+            ->get(route('kelola.pemilihan.hasil', $d['id_pemilihan']))
+            ->assertOk()
+            ->assertSee('hasil sementara')
+            ->assertSee('Sementara terbanyak')
+            ->assertSee('v_kandidat_pemilihan_hasil')
+            ->assertDontSee('pemilihan telah ditutup');
+    }
 }

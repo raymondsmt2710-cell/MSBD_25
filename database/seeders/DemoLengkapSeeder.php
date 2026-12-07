@@ -746,7 +746,10 @@ class DemoLengkapSeeder extends Seeder
 
         $idTokenDemo = DB::table('token_presensi')->insertGetId([
             'id_sesi' => $idSesiDemo,
-            'kode_token' => 'demo-presensi-xi-ipa-1-'.$this->now->format('Ymd'),
+            // Token harus 64 karakter heksadesimal agar cocok dengan pola rute
+            // siswa.presensi.konfirmasi; token buatan sendiri akan menghasilkan
+            // tautan QR yang berakhir 404.
+            'kode_token' => bin2hex(random_bytes(32)),
             'berlaku_mulai' => $this->now->copy()->subHour(),
             'dibuat_pada' => $this->now->copy()->subHour(),
             'kedaluwarsa_pada' => $this->now->copy()->addHours(6),
@@ -833,6 +836,13 @@ class DemoLengkapSeeder extends Seeder
         ];
 
         foreach ($this->kelas as $namaKelas => $idKelas) {
+            // Setiap kelas memakai titik mulai pola yang berbeda dan nominal
+            // iuran yang berbeda, agar saldo tiap kelas tidak identik. Dengan
+            // pola yang sama persis, halaman "Keuangan Semua Kelas" menampilkan
+            // angka kembar di semua baris sehingga tampak seperti data salinan.
+            $geser = array_search($namaKelas, array_keys($this->kelas), true) ?: 0;
+            $nominalIuran = 15000 + ($geser * 5000);
+
             foreach ($periode as $indexPeriode => $bulan) {
                 $tanggalBayar = Carbon::parse($bulan.'-10 10:00:00');
 
@@ -841,7 +851,7 @@ class DemoLengkapSeeder extends Seeder
                 }
 
                 foreach ($this->anggota[$namaKelas] as $indexSiswa => $idSiswa) {
-                    $status = $pola[($indexPeriode + $indexSiswa) % count($pola)];
+                    $status = $pola[($indexPeriode + $indexSiswa + $geser) % count($pola)];
                     $bukti = in_array($status, ['menunggu', 'ditolak'], true)
                         ? $this->buktiPng($namaKelas, $bulan, $indexSiswa, $status)
                         : null;
@@ -850,7 +860,7 @@ class DemoLengkapSeeder extends Seeder
                         'id_kelas' => $idKelas,
                         'id_siswa' => $idSiswa,
                         'periode' => $bulan,
-                        'nominal' => 20000,
+                        'nominal' => $nominalIuran,
                         'status' => $status,
                         'bukti_url' => $bukti,
                         'id_transaksi' => null,
@@ -871,7 +881,7 @@ class DemoLengkapSeeder extends Seeder
                             'id_kelas' => $idKelas,
                             'jenis' => JenisKas::Pemasukan->value,
                             'kategori' => KategoriKas::IuranRutin->value,
-                            'nominal' => 20000,
+                            'nominal' => $nominalIuran,
                             'tanggal' => $tanggalBayar->toDateString(),
                             'keterangan' => "Iuran kas periode {$bulan} - {$this->namaSiswa($idSiswa)}",
                             'id_siswa' => $idSiswa,
@@ -887,18 +897,21 @@ class DemoLengkapSeeder extends Seeder
                 }
             }
 
-            $this->buatTransaksiTambahan($idKelas);
+            $this->buatTransaksiTambahan($idKelas, $geser);
         }
     }
 
-    private function buatTransaksiTambahan(int $idKelas): void
+    private function buatTransaksiTambahan(int $idKelas, int $geser = 0): void
     {
+        // Nominal berbeda per kelas agar ringkasan saldo tidak tampak seragam.
+        $kali = 1 + ($geser * 0.15);
+
         $data = [
-            ['pemasukan', KategoriKas::Donasi->value, 150000, $this->now->copy()->subDays(5), 'Donasi kegiatan class meeting'],
-            ['pengeluaran', KategoriKas::Perlengkapan->value, 45000, $this->now->copy()->subDays(3), 'Pembelian perlengkapan kebersihan'],
-            ['pengeluaran', KategoriKas::Konsumsi->value, 75000, $this->now->copy()->subDay(), 'Konsumsi rapat kelas'],
-            ['pemasukan', KategoriKas::Denda->value, 25000, $this->now->copy()->subDays(10), 'Denda keterlambatan piket'],
-            ['pengeluaran', KategoriKas::Kegiatan->value, 120000, $this->now->copy()->subDays(20), 'Biaya perlombaan antarkelas'],
+            ['pemasukan', KategoriKas::Donasi->value, (int) round(150000 * $kali), $this->now->copy()->subDays(5), 'Donasi kegiatan class meeting'],
+            ['pengeluaran', KategoriKas::Perlengkapan->value, (int) round(45000 * $kali), $this->now->copy()->subDays(3), 'Pembelian perlengkapan kebersihan'],
+            ['pengeluaran', KategoriKas::Konsumsi->value, (int) round(75000 * $kali), $this->now->copy()->subDay(), 'Konsumsi rapat kelas'],
+            ['pemasukan', KategoriKas::Denda->value, (int) round(25000 * $kali), $this->now->copy()->subDays(10), 'Denda keterlambatan piket'],
+            ['pengeluaran', KategoriKas::Kegiatan->value, (int) round(120000 * $kali), $this->now->copy()->subDays(20), 'Biaya perlombaan antarkelas'],
         ];
 
         foreach ($data as [$jenis, $kategori, $nominal, $tanggal, $keterangan]) {
@@ -1248,8 +1261,39 @@ class DemoLengkapSeeder extends Seeder
             ->pluck('id_siswa')
             ->all();
 
+        // Suara dibagi mengikuti bobot menurun, bukan bergilir rata. Pembagian
+        // bergilir (index % jumlah kandidat) membuat semua kandidat memperoleh
+        // suara sama banyak sehingga hasil pemilihan selalu berakhir seri dan
+        // badge "Terbanyak" muncul pada semua kandidat.
+        $bobot = $this->bobotSuara(count($idKandidat));
+        $total = count($pemilih);
+        $kuota = [];
+        $sisa = $total;
+
+        foreach ($bobot as $i => $bagian) {
+            $kuota[$i] = (int) floor($total * $bagian);
+            $sisa -= $kuota[$i];
+        }
+
+        // Sisa pembulatan dibagikan satu per satu mulai kandidat berbobot
+        // terbesar agar urutan perolehan tetap menurun dan tidak seri.
+        for ($i = 0; $sisa > 0; $i++, $sisa--) {
+            $kuota[$i % count($kuota)]++;
+        }
+
+        $antrean = [];
+        foreach ($idKandidat as $i => $id) {
+            for ($n = 0; $n < ($kuota[$i] ?? 0); $n++) {
+                $antrean[] = $id;
+            }
+        }
+
+        // Sebar kandidat secara berselang agar suara tidak menumpuk berurutan
+        // pada satu kandidat (urutan pencatatan tidak memengaruhi hasil).
+        shuffle($antrean);
+
         foreach ($pemilih as $index => $idSiswa) {
-            $idPilihan = $idKandidat[$index % count($idKandidat)];
+            $idPilihan = $antrean[$index] ?? $idKandidat[0];
 
             DB::statement('CALL sp_rekam_suara(?, ?, ?, @status)', [$idPemilihan, $idSiswa, $idPilihan]);
             $status = DB::selectOne('SELECT @status AS status')->status;
@@ -1258,5 +1302,23 @@ class DemoLengkapSeeder extends Seeder
                 throw new RuntimeException("Gagal merekam suara pemilihan {$idPemilihan}: {$status}");
             }
         }
+    }
+
+    /**
+     * Bobot perolehan suara per nomor urut kandidat (menurun, total 1.0).
+     *
+     * @return list<float>
+     */
+    private function bobotSuara(int $jumlahKandidat): array
+    {
+        return match (true) {
+            $jumlahKandidat <= 1 => [1.0],
+            $jumlahKandidat === 2 => [0.58, 0.42],
+            $jumlahKandidat === 3 => [0.46, 0.33, 0.21],
+            default => array_map(
+                fn (int $i) => 1 / ($i + 1),
+                range(0, $jumlahKandidat - 1)
+            ),
+        };
     }
 }

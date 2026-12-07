@@ -4,7 +4,7 @@
     <aside class="absolute inset-x-0 bottom-0 max-h-[82vh] overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-full sm:max-w-md sm:rounded-none">
         <div class="flex items-start justify-between gap-3">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-wide text-indigo-600">Detail Siswa</p>
+                <p class="text-xs font-semibold uppercase tracking-wide text-sekolah-teal">Detail Siswa</p>
                 <h3 class="mt-1 text-lg font-bold text-gray-900" x-text="siswaTerpilih?.nama_siswa ?? 'Siswa'"></h3>
                 <p class="text-sm text-gray-500" x-text="siswaTerpilih?.nis ? `NIS ${siswaTerpilih.nis}` : ''"></p>
             </div>
@@ -27,9 +27,9 @@
                    x-text="kursiTerpilih ? `Meja ${kursiTerpilih.baris}.${kursiTerpilih.kolom} — sisi ${kursiTerpilih.sisi === 'kanan' ? 'kanan' : 'kiri'}` : 'Belum ditempatkan'"></p>
             </div>
 
-            <div class="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 text-sm text-indigo-900">
+            <div class="rounded-xl border border-sekolah-teal/20 bg-sekolah-teal/10 p-4 text-sm text-sekolah-ink">
                 <p class="font-medium">Posisi saat ini</p>
-                <p class="mt-1 text-xs text-indigo-700">
+                <p class="mt-1 text-xs text-sekolah-teal-dark">
                     Setiap meja menampung 2 murid (sisi kiri dan kanan). Gunakan mode edit untuk menukar
                     posisi dengan murid lain atau memindahkan ke sisi meja yang masih kosong.
                 </p>

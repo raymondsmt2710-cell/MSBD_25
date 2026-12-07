@@ -14,12 +14,12 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <label class="text-sm text-gray-500">Kelas</label>
                     <select x-model.number="idKelas" @change="gantiKelas()"
-                            class="rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            class="rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                         <template x-for="kelas in daftarKelas" :key="kelas.id_kelas">
                             <option :value="kelas.id_kelas" x-text="kelas.nama_kelas"></option>
                         </template>
                     </select>
-                    <span x-show="memuat" class="text-xs text-indigo-600">Memuat...</span>
+                    <span x-show="memuat" class="text-xs text-sekolah-teal">Memuat...</span>
                 </div>
 
                 <div class="flex flex-wrap gap-2">
@@ -48,7 +48,7 @@
                 <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
                     <div class="flex items-center justify-between">
                         <p class="text-sm font-medium text-gray-500">Saldo Akhir</p>
-                        <span class="rounded-full bg-indigo-50 p-2 text-indigo-600">
+                        <span class="rounded-full bg-sekolah-teal/10 p-2 text-sekolah-teal">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h2m4 0h4M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z"/>
                             </svg>
@@ -101,15 +101,15 @@
             <div x-show="tab === 'transaksi'" class="grid gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-100 sm:grid-cols-2 lg:grid-cols-6">
                 <label class="block">
                     <span class="mb-1 block text-xs font-medium text-gray-500">Dari tanggal</span>
-                    <input type="date" x-model="filter.dari" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="date" x-model="filter.dari" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                 </label>
                 <label class="block">
                     <span class="mb-1 block text-xs font-medium text-gray-500">Sampai tanggal</span>
-                    <input type="date" x-model="filter.sampai" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="date" x-model="filter.sampai" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                 </label>
                 <label class="block">
                     <span class="mb-1 block text-xs font-medium text-gray-500">Jenis</span>
-                    <select x-model="filter.jenis" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    <select x-model="filter.jenis" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                         <option value="">Semua jenis</option>
                         <option value="pemasukan">Pemasukan</option>
                         <option value="pengeluaran">Pengeluaran</option>
@@ -117,7 +117,7 @@
                 </label>
                 <label class="block">
                     <span class="mb-1 block text-xs font-medium text-gray-500">Kategori</span>
-                    <select x-model="filter.kategori" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    <select x-model="filter.kategori" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                         <option value="">Semua kategori</option>
                         <template x-for="item in kategori" :key="item">
                             <option :value="item" x-text="item"></option>
@@ -127,11 +127,11 @@
                 <label class="block">
                     <span class="mb-1 block text-xs font-medium text-gray-500">Cari</span>
                     <input type="search" x-model.debounce.300ms="filter.q" placeholder="Keterangan / siswa..."
-                           class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                           class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                 </label>
                 <div class="flex items-end justify-between gap-2">
                     <label class="flex items-center gap-2 pb-2 text-xs text-gray-500">
-                        <input type="checkbox" x-model="filter.termasuk_batal" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                        <input type="checkbox" x-model="filter.termasuk_batal" class="rounded border-gray-300 text-sekolah-teal focus:ring-sekolah-teal">
                         Tampilkan batal
                     </label>
                     <button @click="resetFilter()" class="rounded-lg px-2 py-2 text-xs font-medium text-gray-500 hover:bg-gray-50">Reset</button>
@@ -144,7 +144,7 @@
                         <span class="font-semibold text-gray-800" x-text="pagination.total"></span> transaksi ditemukan
                     </p>
                     <button x-show="bisaKelola" @click="bukaTambah()"
-                            class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700">
+                            class="inline-flex items-center gap-2 rounded-lg bg-sekolah-teal px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sekolah-teal-dark">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                         </svg>
@@ -188,7 +188,7 @@
                                     <td class="whitespace-nowrap px-4 py-3 text-right">
                                         <template x-if="bisaKelola && !transaksi.is_batal">
                                             <div class="flex justify-end gap-2">
-                                                <button @click="bukaEdit(transaksi)" class="rounded-md px-2 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50">Edit</button>
+                                                <button @click="bukaEdit(transaksi)" class="rounded-md px-2 py-1 text-xs font-medium text-sekolah-teal hover:bg-sekolah-teal/10">Edit</button>
                                                 <button @click="batalkan(transaksi)" class="rounded-md px-2 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50">Batal</button>
                                             </div>
                                         </template>
@@ -229,13 +229,13 @@
                     <div x-show="bisaKelola" class="flex flex-wrap items-end gap-2">
                         <label class="block">
                             <span class="mb-1 block text-xs font-medium text-gray-500">Bulan tagihan</span>
-                            <input type="month" x-model="generate.periode" class="rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            <input type="month" x-model="generate.periode" class="rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                         </label>
                         <label class="block">
                             <span class="mb-1 block text-xs font-medium text-gray-500">Nominal</span>
-                            <input type="number" min="1" x-model.number="generate.nominal" class="w-32 rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            <input type="number" min="1" x-model.number="generate.nominal" class="w-32 rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                         </label>
-                        <button @click="generateIuran()" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700">
+                        <button @click="generateIuran()" class="rounded-lg bg-sekolah-teal px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sekolah-teal-dark">
                             Buat tagihan
                         </button>
                     </div>

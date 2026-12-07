@@ -8,7 +8,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <label class="text-sm text-gray-500">Kelas</label>
                     <select x-model.number="idKelas" @change="gantiKelas()"
-                            class="rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            class="rounded-lg border-gray-300 bg-white text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                         <template x-for="kelas in daftarKelas" :key="kelas.id_kelas">
                             <option :value="kelas.id_kelas" x-text="kelas.nama_kelas"></option>
                         </template>
@@ -36,7 +36,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
                         </svg>
                         <input type="search" x-model.debounce.300ms="cariSiswa" placeholder="Cari nama siswa..."
-                               class="w-full rounded-lg border-gray-300 pl-9 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                               class="w-full rounded-lg border-gray-300 pl-9 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                     </div>
 
                     <button x-show="bisaKelolaKursi" @click="modeEdit = !modeEdit"
@@ -49,7 +49,7 @@
                         Atur Denah
                     </button>
                     <button x-show="bisaKelolaKursi" @click="acak()"
-                            class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700">
+                            class="rounded-lg bg-sekolah-teal px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sekolah-teal-dark">
                         Acak Posisi
                     </button>
                 </div>
@@ -107,10 +107,10 @@
                                                         @click="klikKursi(baris, kolom, sisi)"
                                                         :title="`Sisi ${sisi} meja ${baris}.${kolom}`"
                                                         :class="{
-                                                            'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-300': sorotSiswaId && muridPada(baris, kolom, sisi)?.siswa?.id_siswa === sorotSiswaId,
+                                                            'border-sekolah-teal bg-sekolah-teal/10 ring-2 ring-sekolah-teal/40': sorotSiswaId && muridPada(baris, kolom, sisi)?.siswa?.id_siswa === sorotSiswaId,
                                                             'border-amber-400 bg-amber-50 ring-2 ring-amber-300': kursiSwapPertama?.id_posisi && kursiSwapPertama?.id_posisi === muridPada(baris, kolom, sisi)?.id_posisi,
                                                             'border-dashed border-gray-300 bg-gray-50 text-gray-300': !muridPada(baris, kolom, sisi),
-                                                            'border-gray-200 bg-white hover:border-indigo-300': muridPada(baris, kolom, sisi)?.siswa,
+                                                            'border-gray-200 bg-white hover:border-sekolah-teal/40': muridPada(baris, kolom, sisi)?.siswa,
                                                         }"
                                                         class="min-h-[4.25rem] flex-1 rounded-lg border p-1.5 text-left text-[11px] shadow-sm transition">
                                                     <template x-if="muridPada(baris, kolom, sisi)?.siswa">
@@ -120,7 +120,7 @@
                                                             <p class="mt-0.5 text-[9px] text-gray-400"
                                                                x-text="muridPada(baris, kolom, sisi).siswa.nis"></p>
                                                             <p x-show="muridPada(baris, kolom, sisi).siswa.jabatan"
-                                                               class="mt-0.5 inline-block rounded bg-indigo-50 px-1 py-0.5 text-[9px] font-medium text-indigo-600"
+                                                               class="mt-0.5 inline-block rounded bg-sekolah-teal/10 px-1 py-0.5 text-[9px] font-medium text-sekolah-teal"
                                                                x-text="muridPada(baris, kolom, sisi).siswa.jabatan"></p>
                                                         </div>
                                                     </template>
@@ -154,12 +154,12 @@
 
             <section x-show="tab === 'sekolah'" class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-100">
                 <div class="flex flex-wrap items-center gap-2">
-                    <select x-model="gedung" class="rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    <select x-model="gedung" class="rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                         <template x-for="item in gedungTersedia()" :key="item">
                             <option :value="item" x-text="item"></option>
                         </template>
                     </select>
-                    <select x-model.number="lantai" class="rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    <select x-model.number="lantai" class="rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                         <template x-for="item in lantaiTersedia()" :key="item">
                             <option :value="item" x-text="`Lantai ${item}`"></option>
                         </template>
@@ -170,11 +170,11 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
                         </svg>
                         <input type="search" x-model.debounce.300ms="cariRuangan" placeholder="Cari ruangan..."
-                               class="w-full rounded-lg border-gray-300 pl-9 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                               class="w-full rounded-lg border-gray-300 pl-9 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                     </div>
 
                     <button x-show="bisaKelolaRuangan" @click="bukaRuangan()"
-                            class="ml-auto rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700">
+                            class="ml-auto rounded-lg bg-sekolah-teal px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sekolah-teal-dark">
                         + Ruangan
                     </button>
                 </div>
@@ -188,7 +188,7 @@
                                     :style="gayaRuangan(ruangan)"
                                     :class="[
                                         kelasRuangan(ruangan),
-                                        ruanganTerpilih?.id_ruangan === ruangan.id_ruangan ? 'ring-2 ring-indigo-500 ring-offset-1' : '',
+                                        ruanganTerpilih?.id_ruangan === ruangan.id_ruangan ? 'ring-2 ring-sekolah-teal ring-offset-1' : '',
                                     ]"
                                     class="absolute flex flex-col justify-between overflow-hidden rounded-lg border p-2 text-left text-xs shadow-sm transition hover:shadow-md">
                                 <span class="line-clamp-2 font-semibold leading-tight" x-text="ruangan.nama_ruangan"></span>
@@ -227,15 +227,15 @@
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
                     <label class="block">
                         <span class="mb-1 block text-sm font-medium text-gray-700">Jumlah baris</span>
-                        <input type="number" min="1" max="12" x-model.number="pengaturan.jumlah_baris" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <input type="number" min="1" max="12" x-model.number="pengaturan.jumlah_baris" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                     </label>
                     <label class="block">
                         <span class="mb-1 block text-sm font-medium text-gray-700">Jumlah kolom</span>
-                        <input type="number" min="1" max="10" x-model.number="pengaturan.jumlah_kolom" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <input type="number" min="1" max="10" x-model.number="pengaturan.jumlah_kolom" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                     </label>
                     <label class="block">
                         <span class="mb-1 block text-sm font-medium text-gray-700">Meja guru</span>
-                        <select x-model="pengaturan.posisi_meja_guru" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <select x-model="pengaturan.posisi_meja_guru" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                             <option value="depan_kiri">Depan kiri</option>
                             <option value="depan_tengah">Depan tengah</option>
                             <option value="depan_kanan">Depan kanan</option>
@@ -243,7 +243,7 @@
                     </label>
                     <label class="block">
                         <span class="mb-1 block text-sm font-medium text-gray-700">Pintu</span>
-                        <select x-model="pengaturan.posisi_pintu" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <select x-model="pengaturan.posisi_pintu" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                             <option value="kiri">Kiri</option>
                             <option value="kanan">Kanan</option>
                             <option value="belakang">Belakang</option>
@@ -252,7 +252,7 @@
                 </div>
                 <div class="mt-5 flex justify-end gap-2">
                     <button @click="pengaturanBuka = false" class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">Batal</button>
-                    <button @click="simpanDenah()" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Simpan</button>
+                    <button @click="simpanDenah()" class="rounded-lg bg-sekolah-teal px-4 py-2 text-sm font-medium text-white hover:bg-sekolah-teal-dark">Simpan</button>
                 </div>
             </div>
         </div>

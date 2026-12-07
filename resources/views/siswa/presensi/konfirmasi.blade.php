@@ -8,7 +8,11 @@
     <div class="kartu" style="max-width:460px">
         <p style="font-size:13px;color:#4b5563;line-height:1.7;margin-top:0">
             Tekan tombol di bawah untuk mencatat kehadiran Anda pada sesi ini.
-            Lokasi akan diminta sebagai bukti kehadiran; jika izin ditolak, presensi tetap tercatat.
+            @if ($lokasiDiperiksa)
+                Lokasi wajib diaktifkan dan harus berada di area sekolah.
+            @else
+                Lokasi akan diminta sebagai bukti kehadiran; jika izin ditolak, presensi tetap tercatat.
+            @endif
         </p>
 
         <form method="POST" action="{{ route('siswa.presensi.scan', $kode) }}" id="form-presensi">@csrf
@@ -23,7 +27,11 @@
         <div class="info" id="info-lokasi-http" style="display:none;margin-top:12px;background:#fef9c3;color:#854d0e">
             <strong>Lokasi tidak dapat diambil pada alamat <code>http://</code>.</strong>
             Browser hanya mengizinkan lokasi pada <code>https://</code> atau <code>localhost</code>.
-            Presensi tetap tercatat, hanya kolom lokasi yang kosong.
+            @if ($lokasiDiperiksa)
+                Presensi tidak dapat dikirim tanpa lokasi. Gunakan HTTPS atau localhost.
+            @else
+                Presensi tetap tercatat, hanya kolom lokasi yang kosong.
+            @endif
         </div>
 
         <div style="margin-top:14px;padding-top:14px;border-top:1px solid #f1f2f4">
@@ -44,24 +52,26 @@
             location.hostname === 'localhost' ||
             location.hostname === '127.0.0.1';
 
-        function selesai(teks) {
+        const wajibLokasi = @json($lokasiDiperiksa);
+
+        function selesai(teks, izinkanKirim = true) {
             info.textContent = teks;
-            tombol.disabled = false;
-            tombol.textContent = 'Saya Hadir';
+            tombol.disabled = !izinkanKirim;
+            tombol.textContent = izinkanKirim ? 'Saya Hadir' : 'Lokasi Diperlukan';
             if (batasTunggu) { clearTimeout(batasTunggu); }
         }
 
         if (!konteksAman) {
             document.getElementById('info-lokasi-http').style.display = '';
-            selesai('Lokasi tidak tersedia pada alamat http://. Presensi tetap dapat dikirim.');
+            selesai('Lokasi tidak tersedia pada alamat http://. Presensi tetap dapat dikirim.', !wajibLokasi);
         } else if (!navigator.geolocation) {
-            selesai('Perangkat tidak mendukung lokasi. Presensi tetap dapat dikirim.');
+            selesai('Perangkat tidak mendukung lokasi. Presensi tetap dapat dikirim.', !wajibLokasi);
         } else {
             tombol.disabled = true;
             tombol.textContent = 'Mengambil lokasi...';
 
             batasTunggu = setTimeout(function () {
-                selesai('Lokasi tidak didapat dalam 6 detik. Presensi tetap dapat dikirim.');
+                selesai('Lokasi tidak didapat dalam 6 detik. Presensi tetap dapat dikirim.', !wajibLokasi);
             }, 6000);
 
             navigator.geolocation.getCurrentPosition(
@@ -74,7 +84,7 @@
                     selesai('Lokasi tercatat (akurasi \u00b1' + Math.round(pos.coords.accuracy || 0) + ' m).');
                 },
                 function () {
-                    selesai('Izin lokasi ditolak. Presensi tetap dapat dikirim.');
+                    selesai('Izin lokasi ditolak. Presensi tetap dapat dikirim.', !wajibLokasi);
                 },
                 {enableHighAccuracy: true, timeout: 6000, maximumAge: 0}
             );

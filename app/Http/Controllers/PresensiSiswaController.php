@@ -54,8 +54,9 @@ class PresensiSiswaController extends Controller
     public function konfirmasi(string $kode)
     {
         $valid = TokenPresensi::masihValid($kode);
+        $lokasiDiperiksa = $this->lokasiDiperiksa();
 
-        return view('siswa.presensi.konfirmasi', compact('kode', 'valid'));
+        return view('siswa.presensi.konfirmasi', compact('kode', 'valid', 'lokasiDiperiksa'));
     }
 
 
@@ -72,6 +73,10 @@ class PresensiSiswaController extends Controller
         $lat = isset($lokasi['latitude']) ? round((float) $lokasi['latitude'], 7) : null;
         $lng = isset($lokasi['longitude']) ? round((float) $lokasi['longitude'], 7) : null;
         $akurasi = isset($lokasi['akurasi_meter']) ? round((float) $lokasi['akurasi_meter'], 2) : null;
+
+        if ($pesan = $this->validasiLokasi($lat, $lng, $akurasi)) {
+            return redirect()->route('siswa.presensi.riwayat')->with('error', $pesan);
+        }
 
         try {
             DB::beginTransaction();
@@ -156,6 +161,55 @@ class PresensiSiswaController extends Controller
         return view('siswa.presensi.riwayat', compact(
             'roster', 'ringkasan', 'pekan', 'pekanSebelum', 'pekanBerikut'
         ));
+    }
+
+
+    private function lokasiDiperiksa(): bool
+    {
+        return is_numeric(config('sekolah.latitude'))
+            && is_numeric(config('sekolah.longitude'))
+            && (float) config('sekolah.radius_meter', 0) > 0;
+    }
+
+
+    private function validasiLokasi(?float $lat, ?float $lng, ?float $akurasi): ?string
+    {
+        if (! $this->lokasiDiperiksa()) {
+            return null;
+        }
+
+        if ($lat === null || $lng === null) {
+            return 'Lokasi wajib diaktifkan untuk mencatat presensi. Izinkan akses lokasi lalu pindai ulang.';
+        }
+
+        $jarak = $this->jarakMeter(
+            (float) config('sekolah.latitude'),
+            (float) config('sekolah.longitude'),
+            $lat,
+            $lng
+        );
+
+        $radius = (float) config('sekolah.radius_meter');
+        $toleransi = min((float) ($akurasi ?? 0), 30.0);
+
+        if ($jarak > $radius + $toleransi) {
+            return 'Lokasi Anda berada di luar area sekolah ('.(int) round($jarak).' m dari titik sekolah).';
+        }
+
+        return null;
+    }
+
+
+    private function jarakMeter(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $bumi = 6371000.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+
+        $a = sin($dLat / 2) ** 2
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+
+        return 2 * $bumi * asin(min(1.0, sqrt($a)));
     }
 
 

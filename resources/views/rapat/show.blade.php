@@ -126,11 +126,12 @@
             @else
                 <table class="tabel tabel-bertumpuk">
                     <thead>
-                        <tr><th>Status</th><th>Keterangan</th></tr>
+                        <tr><th>Nama</th><th>Status</th><th>Keterangan</th></tr>
                     </thead>
                     <tbody>
                         @foreach ($presensi as $baris)
                             <tr>
+                                <td data-label="Nama">{{ $baris->siswa?->nama_siswa }}</td>
                                 <td data-label="Status">
                                     <span class="badge {{ $baris->status?->value }}">{{ $baris->status?->label() }}</span>
                                 </td>

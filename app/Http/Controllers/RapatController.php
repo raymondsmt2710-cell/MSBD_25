@@ -142,4 +142,31 @@ class RapatController extends Controller
 
         return back()->with('success', 'Notulen disimpan.');
     }
+
+    public function tutup(Rapat $rapat)
+    {
+        $this->authorize('rapat.kelola', $rapat->kelas);
+
+        abort_unless($rapat->status === StatusRapat::Terbuka, 422, 'Hanya rapat terbuka yang dapat ditutup.');
+        abort_if(blank($rapat->notulen), 422, 'Notulen wajib diisi sebelum rapat ditutup.');
+
+        $rapat->update(['status' => StatusRapat::Ditutup]);
+
+        return back()->with('success', 'Rapat ditutup.');
+    }
+
+    public function sahkan(Request $request, Rapat $rapat)
+    {
+        $this->authorize('rapat.sahkan', $rapat);
+
+        abort_unless($rapat->status === StatusRapat::Ditutup, 422, 'Hanya rapat yang sudah ditutup dapat disahkan.');
+
+        $rapat->update([
+            'status' => StatusRapat::Disahkan,
+            'disahkan_oleh' => $request->user()->id_user,
+            'disahkan_pada' => now(),
+        ]);
+
+        return back()->with('success', 'Rapat disahkan dan dikunci.');
+    }
 }

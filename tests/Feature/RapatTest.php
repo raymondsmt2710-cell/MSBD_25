@@ -156,6 +156,106 @@ class RapatTest extends TestCase
             ->assertDontSee('<script>alert(1)</script>', false);
     }
 
+    public function test_tutup_menolak_rapat_tanpa_notulen(): void
+    {
+        $rapat = $this->rapatDraft();
+        $rapat->update(['status' => StatusRapat::Terbuka]);
+
+        $this->actingAs($this->sekolah['sekretaris'])
+            ->patch(route('siswa.rapat.tutup', $rapat))
+            ->assertStatus(422);
+
+        $this->assertSame(StatusRapat::Terbuka, $rapat->fresh()->status);
+    }
+
+    public function test_alur_lengkap_sampai_disahkan_dan_terkunci(): void
+    {
+        $rapat = $this->rapatDraft();
+        $rapat->update(['status' => StatusRapat::Terbuka, 'notulen' => 'Notulen final.']);
+
+        $this->actingAs($this->sekolah['sekretaris'])
+            ->patch(route('siswa.rapat.tutup', $rapat))
+            ->assertRedirect();
+        $this->assertSame(StatusRapat::Ditutup, $rapat->fresh()->status);
+
+        $this->actingAs($this->sekolah['sekretaris'])
+            ->patch(route('siswa.rapat.sahkan', $rapat))
+            ->assertForbidden();
+
+        $this->actingAs($this->sekolah['ketua'])
+            ->patch(route('siswa.rapat.sahkan', $rapat))
+            ->assertRedirect();
+
+        $segar = $rapat->fresh();
+        $this->assertSame(StatusRapat::Disahkan, $segar->status);
+        $this->assertSame($this->sekolah['ketua']->id_user, $segar->disahkan_oleh);
+        $this->assertNotNull($segar->disahkan_pada);
+
+        $this->actingAs($this->sekolah['sekretaris'])
+            ->patch(route('siswa.rapat.notulen', $rapat), ['notulen' => 'Diubah setelah sah.'])
+            ->assertStatus(422);
+
+        $this->actingAs($this->sekolah['sekretaris'])
+            ->patch(route('siswa.rapat.presensi', $rapat), ['presensi' => []])
+            ->assertStatus(422);
+    }
+
+    public function test_sahkan_dua_kali_dan_tutup_dari_draft_ditolak(): void
+    {
+        $rapat = $this->rapatDraft();
+        $rapat->update(['status' => StatusRapat::Ditutup, 'notulen' => 'Final.']);
+
+        $this->actingAs($this->sekolah['ketua'])
+            ->patch(route('siswa.rapat.sahkan', $rapat))
+            ->assertRedirect();
+
+        $this->actingAs($this->sekolah['ketua'])
+            ->patch(route('siswa.rapat.sahkan', $rapat))
+            ->assertStatus(422);
+
+        $lain = $this->rapatDraft();
+
+        $this->actingAs($this->sekolah['sekretaris'])
+            ->patch(route('siswa.rapat.tutup', $lain))
+            ->assertStatus(422);
+    }
+
+    public function test_siswa_biasa_hanya_melihat_baris_presensinya_sendiri(): void
+    {
+        $rapat = $this->rapatDraft();
+        $rapat->update(['status' => StatusRapat::Terbuka]);
+
+        foreach ($this->sekolah['siswa'] as $s) {
+            RapatPresensi::create([
+                'id_rapat' => $rapat->id_rapat,
+                'id_siswa' => $s->id_siswa,
+                'status' => 'hadir',
+                'dicatat_oleh' => $this->sekolah['sekretaris']->id_user,
+            ]);
+        }
+
+        $this->actingAs($this->sekolah['anggota'])
+            ->get(route('siswa.rapat.show', $rapat))
+            ->assertOk()
+            ->assertSee($this->sekolah['siswa'][2]->nama_siswa)
+            ->assertDontSee($this->sekolah['siswa'][0]->nama_siswa);
+    }
+
+    public function test_ketua_dan_sekretaris_kelas_lain_tidak_dapat_mengubah_rapat(): void
+    {
+        $rapat = Rapat::create([
+            'id_kelas' => $this->sekolah['kelasLain']->id_kelas,
+            'judul' => 'Rapat Kelas Lain',
+            'tanggal' => '2026-12-10',
+            'jenis' => 'kelas',
+            'dibuat_oleh' => $this->sekolah['ketua']->id_user,
+        ]);
+
+        $this->actingAs($this->sekolah['ketua'])
+            ->patch(route('siswa.rapat.buka', $rapat))
+            ->assertForbidden();
+    }
+
     private function rapatDraft(): Rapat
     {
         return Rapat::create([

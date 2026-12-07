@@ -14,7 +14,6 @@ class JabatanController extends AdminController
         return $this->halaman();
     }
 
-
     private function halaman(?Jabatan $edit = null)
     {
         $jabatan = DB::table('jabatan as j')
@@ -72,9 +71,18 @@ class JabatanController extends AdminController
                 Rule::unique('jabatan', 'nama_jabatan')
                     ->where('lingkup', $request->input('lingkup'))
                     ->ignore($j?->id_jabatan, 'id_jabatan')],
+            'kode' => ['required', 'string', 'max:50', 'regex:/^[a-z0-9_]+$/',
+                Rule::unique('jabatan', 'kode')
+                    ->where('lingkup', $request->input('lingkup'))
+                    ->ignore($j?->id_jabatan, 'id_jabatan')],
+            'fungsi' => ['nullable', 'string', 'max:500'],
             'lingkup' => ['required', Rule::in(['kelas', 'organisasi'])],
             'kuota' => ['required', 'integer', 'min:1', 'max:50'],
             'urutan' => ['required', 'integer', 'min:0', 'max:255'],
-        ], ['nama_jabatan.unique' => 'Jabatan dengan nama dan lingkup yang sama sudah ada.']);
+        ], [
+            'nama_jabatan.unique' => 'Jabatan dengan nama dan lingkup yang sama sudah ada.',
+            'kode.unique' => 'Kode jabatan sudah dipakai pada lingkup yang sama.',
+            'kode.regex' => 'Kode hanya boleh berisi huruf kecil, angka, dan garis bawah.',
+        ]);
     }
 }

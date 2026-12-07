@@ -12,13 +12,15 @@
             <div class="kosong">Belum ada jabatan.</div>
         @else
             <table>
-                <thead><tr><th>Urutan</th><th>Jabatan</th><th>Lingkup</th><th>Kuota</th><th>Dipegang</th><th></th></tr></thead>
+                <thead><tr><th>Urutan</th><th>Jabatan</th><th>Kode</th><th>Lingkup</th><th>Fungsi</th><th>Kuota</th><th>Dipegang</th><th></th></tr></thead>
                 <tbody>
                 @foreach ($jabatan as $j)
                     <tr>
                         <td>{{ $j->urutan }}</td>
                         <td><strong>{{ $j->nama_jabatan }}</strong></td>
+                        <td class="kecil"><code>{{ $j->kode ?? '—' }}</code></td>
                         <td><span class="badge {{ $j->lingkup === 'kelas' ? 'biru' : 'kuning' }}">{{ $j->lingkup }}</span></td>
+                        <td class="kecil" style="min-width:220px">{{ $j->fungsi ?: '—' }}</td>
                         <td>{{ $j->kuota }}</td>
                         <td>{{ $j->dipakai }}</td>
                         <td>
@@ -48,13 +50,20 @@
                 <label for="nama_jabatan">Nama jabatan</label>
                 <input id="nama_jabatan" name="nama_jabatan" value="{{ old('nama_jabatan', $edit->nama_jabatan) }}" placeholder="Bendahara" required maxlength="50">
             </div>
-            <div class="bidang">
-                <label for="lingkup">Lingkup</label>
-                <select id="lingkup" name="lingkup" required>
-                    @foreach (['kelas', 'organisasi'] as $l)
-                        <option value="{{ $l }}" @selected(old('lingkup', $edit->lingkup) === $l)>{{ $l }}</option>
-                    @endforeach
-                </select>
+            <div class="form-grid">
+                <div class="bidang">
+                    <label for="kode">Kode</label>
+                    <input id="kode" name="kode" value="{{ old('kode', $edit->kode) }}" placeholder="bendahara_kelas" required maxlength="50" pattern="[a-z0-9_]+">
+                    <div class="kecil">Huruf kecil, angka, dan garis bawah. Unik per lingkup.</div>
+                </div>
+                <div class="bidang">
+                    <label for="lingkup">Lingkup</label>
+                    <select id="lingkup" name="lingkup" required>
+                        @foreach (['kelas', 'organisasi'] as $l)
+                            <option value="{{ $l }}" @selected(old('lingkup', $edit->lingkup) === $l)>{{ $l }}</option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
             <div class="form-grid">
                 <div class="bidang">
@@ -65,6 +74,10 @@
                     <label for="urutan">Urutan tampil</label>
                     <input id="urutan" type="number" name="urutan" min="0" max="255" value="{{ old('urutan', $edit->urutan) }}" required>
                 </div>
+            </div>
+            <div class="bidang">
+                <label for="fungsi">Fungsi jabatan</label>
+                <textarea id="fungsi" name="fungsi" rows="3" maxlength="500" placeholder="Tugas dan tanggung jawab jabatan ini">{{ old('fungsi', $edit->fungsi) }}</textarea>
             </div>
             <div class="aksi-baris">
                 <button class="btn" type="submit">Simpan</button>

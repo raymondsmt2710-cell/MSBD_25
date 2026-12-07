@@ -6,11 +6,17 @@ use App\Enums\Role;
 use App\Models\IuranKas;
 use App\Models\Jabatan;
 use App\Models\Kelas;
+use App\Models\Rapat;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
 final class Akses
 {
+    private const NAMA_KODE = [
+        'ketua_kelas' => 'Ketua Kelas',
+        'sekretaris_kelas' => 'Sekretaris',
+        'bendahara_kelas' => 'Bendahara',
+    ];
 
     public function daftarKelas(User $user): Collection
     {
@@ -88,10 +94,8 @@ final class Akses
         return $daftar->first();
     }
 
-
     public function siswaTerlihat(User $user, Kelas $kelas): ?Collection
     {
-
 
         if (
             $user->role === Role::BendaharaKas
@@ -121,7 +125,6 @@ final class Akses
         return null;
     }
 
-
     public function bisaLaporIuran(User $user, IuranKas $iuran): bool
     {
         if ($user->role !== Role::OrangTua) {
@@ -132,8 +135,6 @@ final class Akses
         if (! $orangTua) {
             return false;
         }
-
-
 
         return $orangTua->siswa()
             ->where('siswa.id_siswa', $iuran->id_siswa)
@@ -157,24 +158,105 @@ final class Akses
 
     public function isBendahara(User $user, ?Kelas $kelas = null): bool
     {
-        $kelas ??= $this->kelasAktifSiswa($user);
-        if (! $kelas) {
-            return false;
-        }
-
-        return $this->namaJabatan($user, $kelas)
-            ->contains(fn ($nama) => str_contains(strtolower((string) $nama), 'bendahara'));
+        return $this->punyaIzin($user, 'bendahara_kelas', $kelas);
     }
 
     public function isKetuaKelas(User $user, ?Kelas $kelas = null): bool
+    {
+        return $this->punyaIzin($user, 'ketua_kelas', $kelas);
+    }
+
+    public function isSekretarisKelas(User $user, ?Kelas $kelas = null): bool
+    {
+        return $this->punyaIzin($user, 'sekretaris_kelas', $kelas);
+    }
+
+    public function kodeIzin(User $user, ?Kelas $kelas = null): Collection
+    {
+        $kelas ??= $this->kelasAktifSiswa($user);
+        if (! $kelas) {
+            return collect();
+        }
+
+        $siswa = $user->siswa;
+        if (! $siswa) {
+            return collect();
+        }
+
+        return Jabatan::query()
+            ->where('lingkup', 'kelas')
+            ->whereHas('pengurusKelas', fn ($q) => $q
+                ->where('id_kelas', $kelas->id_kelas)
+                ->where('id_siswa', $siswa->id_siswa))
+            ->whereNotNull('kode')
+            ->pluck('kode');
+    }
+
+    public function punyaIzin(User $user, string $kode, ?Kelas $kelas = null): bool
     {
         $kelas ??= $this->kelasAktifSiswa($user);
         if (! $kelas) {
             return false;
         }
 
-        return $this->namaJabatan($user, $kelas)
-            ->contains(fn ($nama) => str_contains(strtolower((string) $nama), 'ketua'));
+        $siswa = $user->siswa;
+        if (! $siswa) {
+            return false;
+        }
+
+        $nama = self::NAMA_KODE[$kode] ?? null;
+
+        return Jabatan::query()
+            ->where('lingkup', 'kelas')
+            ->whereHas('pengurusKelas', fn ($q) => $q
+                ->where('id_kelas', $kelas->id_kelas)
+                ->where('id_siswa', $siswa->id_siswa))
+            ->get(['kode', 'nama_jabatan'])
+            ->contains(fn (Jabatan $jabatan) => filled($jabatan->kode)
+                ? $jabatan->kode === $kode
+                : $nama !== null && strcasecmp((string) $jabatan->nama_jabatan, $nama) === 0);
+    }
+
+    public function waliKelasDari(User $user, Kelas $kelas): bool
+    {
+        $guru = $user->guru;
+
+        return $guru !== null && (int) $kelas->id_wali_kelas === (int) $guru->id_guru;
+    }
+
+    public function bisaKelolaRapat(User $user, Kelas $kelas): bool
+    {
+        return $user->role === Role::Admin
+            || $this->waliKelasDari($user, $kelas)
+            || $this->isKetuaKelas($user, $kelas)
+            || $this->isSekretarisKelas($user, $kelas);
+    }
+
+    public function bisaIsiNotulen(User $user, Kelas $kelas): bool
+    {
+        return $user->role === Role::Admin
+            || $this->waliKelasDari($user, $kelas)
+            || $this->isSekretarisKelas($user, $kelas);
+    }
+
+    public function bisaSahkanRapat(User $user, Rapat $rapat): bool
+    {
+        if (! $rapat->kelas) {
+            return false;
+        }
+
+        return $user->role === Role::Admin
+            || $this->waliKelasDari($user, $rapat->kelas)
+            || $this->isKetuaKelas($user, $rapat->kelas);
+    }
+
+    public function bisaLihatRapat(User $user, Rapat $rapat): bool
+    {
+        if (! $rapat->kelas) {
+            return false;
+        }
+
+        return $this->bisaLihatKelas($user, $rapat->kelas);
     }
 
     public function bisaLihatKelas(User $user, Kelas $kelas): bool
@@ -185,15 +267,12 @@ final class Akses
     public function bisaKelolaKas(User $user, Kelas $kelas): bool
     {
 
-
-
         if ($user->role === Role::BendaharaKas) {
             return $this->bisaLihatKelas($user, $kelas);
         }
 
         return $user->role === Role::Admin || $this->isBendahara($user, $kelas);
     }
-
 
     public function bisaKelolaKursi(User $user, Kelas $kelas): bool
     {

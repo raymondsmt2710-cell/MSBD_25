@@ -13,7 +13,6 @@ use App\Models\User;
 
 trait MembuatSekolah
 {
-
     protected function buatSekolah(): array
     {
         $tahun = TahunAjaran::create([
@@ -46,8 +45,25 @@ trait MembuatSekolah
             'is_active' => true,
         ]);
 
-        $jabatanKetua = Jabatan::create(['nama_jabatan' => 'Ketua Kelas', 'lingkup' => 'kelas']);
-        $jabatanBendahara = Jabatan::create(['nama_jabatan' => 'Bendahara', 'lingkup' => 'kelas']);
+        $jabatanKetua = Jabatan::create([
+            'nama_jabatan' => 'Ketua Kelas',
+            'kode' => 'ketua_kelas',
+            'fungsi' => 'Mengoordinasikan kegiatan kelas dan memimpin rapat kelas.',
+            'lingkup' => 'kelas',
+        ]);
+        $jabatanBendahara = Jabatan::create([
+            'nama_jabatan' => 'Bendahara',
+            'kode' => 'bendahara_kelas',
+            'fungsi' => 'Mengelola iuran dan kas kelas.',
+            'lingkup' => 'kelas',
+        ]);
+
+        $jabatanSekretaris = Jabatan::create([
+            'nama_jabatan' => 'Sekretaris',
+            'kode' => 'sekretaris_kelas',
+            'fungsi' => 'Mengelola administrasi, agenda, dan notulen rapat kelas.',
+            'lingkup' => 'kelas',
+        ]);
 
         $siswa = [];
         $users = [];
@@ -91,6 +107,12 @@ trait MembuatSekolah
             'id_jabatan' => $jabatanBendahara->id_jabatan,
         ]);
 
+        PengurusKelas::create([
+            'id_kelas' => $kelas->id_kelas,
+            'id_siswa' => $siswa[3]->id_siswa,
+            'id_jabatan' => $jabatanSekretaris->id_jabatan,
+        ]);
+
         return [
             'tahun' => $tahun,
             'kelas' => $kelas,
@@ -99,6 +121,10 @@ trait MembuatSekolah
             'ketua' => $users[0],
             'bendahara' => $users[1],
             'anggota' => $users[2],
+            'sekretaris' => $users[3],
+            'jabatanKetua' => $jabatanKetua,
+            'jabatanBendahara' => $jabatanBendahara,
+            'jabatanSekretaris' => $jabatanSekretaris,
             'siswa' => $siswa,
             'users' => $users,
         ];

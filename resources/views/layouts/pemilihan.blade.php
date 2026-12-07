@@ -227,6 +227,17 @@
     </div>
 </div>
 @endif
+<script>
+    // Konfirmasi untuk aksi destruktif (mis. cabut jabatan). Layout admin punya
+    // handler serupa; layout ini dipakai halaman kelola perangkat wali kelas.
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        var pesan = form && form.dataset ? form.dataset.konfirmasi : null;
+        if (pesan && ! window.confirm(pesan)) {
+            e.preventDefault();
+        }
+    });
+</script>
 @include('partials.script-sidebar-admin')
 </body>
 </html>

@@ -7,7 +7,25 @@
         ? auth()->user()->role->value
         : (string) auth()->user()->role;
     $sayaAdmin = $peranSaya === \App\Enums\Role::Admin->value;
+
+    // Lebar kolom ditetapkan sama untuk kedua tabel (Kelas & Organisasi) supaya
+    // tepi kolomnya sejajar saat tabel ditumpuk vertikal.
+    $lebarKolom = ['28%', '34%', '16%', '22%'];
 @endphp
+<style>
+    .tabel-sejajar{table-layout:fixed}
+    .tabel-sejajar th,.tabel-sejajar td{overflow-wrap:anywhere}
+    .tabel-sejajar th:last-child,.tabel-sejajar td:last-child{text-align:right}
+    .tabel-sejajar td:last-child .btn{white-space:nowrap}
+    .tabel-sejajar th:nth-child(3),.tabel-sejajar td:nth-child(3){white-space:nowrap}
+
+    /* Di layar sempit tabel bergulir mendatar sendiri, bukan memotong tombol. */
+    @media (max-width: 640px) {
+        .kartu:has(.tabel-sejajar){overflow-x:auto;-webkit-overflow-scrolling:touch}
+        .tabel-sejajar{min-width:560px}
+    }
+</style>
+
 <h1>Kelola Perangkat</h1>
 <p class="subjudul">
     @if ($sayaAdmin)
@@ -28,7 +46,12 @@
             @endif
         </div>
     @else
-        <table>
+        <table class="tabel-sejajar">
+            <colgroup>
+                @foreach ($lebarKolom as $lebar)
+                    <col style="width: {{ $lebar }}">
+                @endforeach
+            </colgroup>
             <thead><tr><th>Kelas</th><th>Wali Kelas</th><th>Pengurus</th><th>Aksi</th></tr></thead>
             <tbody>
             @foreach ($kelas as $k)
@@ -55,7 +78,12 @@
             @endif
         </div>
     @else
-        <table>
+        <table class="tabel-sejajar">
+            <colgroup>
+                @foreach ($lebarKolom as $lebar)
+                    <col style="width: {{ $lebar }}">
+                @endforeach
+            </colgroup>
             <thead><tr><th>Organisasi</th><th>Pembina</th><th>Pengurus</th><th>Aksi</th></tr></thead>
             <tbody>
             @foreach ($organisasi as $o)

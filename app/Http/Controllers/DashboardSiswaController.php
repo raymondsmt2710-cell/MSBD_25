@@ -110,12 +110,12 @@ class DashboardSiswaController extends Controller
 
         $kelas = DB::table('v_perangkat_kelas_siswa')
             ->where('id_siswa', $idSiswa)
-            ->orderBy('urutan')
+            ->orderBy('nama_jabatan')
             ->get();
 
         $organisasi = DB::table('v_perangkat_organisasi_siswa')
             ->where('id_siswa', $idSiswa)
-            ->orderBy('urutan')
+            ->orderBy('nama_jabatan')
             ->get();
 
         return view('siswa.perangkat', compact('siswa', 'kelas', 'organisasi'));

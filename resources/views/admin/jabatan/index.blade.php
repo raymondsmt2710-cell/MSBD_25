@@ -12,11 +12,10 @@
             <div class="kosong">Belum ada jabatan.</div>
         @else
             <table>
-                <thead><tr><th>Urutan</th><th>Jabatan</th><th>Kode</th><th>Lingkup</th><th>Fungsi</th><th>Kuota</th><th>Dipegang</th><th></th></tr></thead>
+                <thead><tr><th>Jabatan</th><th>Kode</th><th>Lingkup</th><th>Fungsi</th><th>Kuota</th><th>Dipegang</th><th></th></tr></thead>
                 <tbody>
                 @foreach ($jabatan as $j)
                     <tr>
-                        <td>{{ $j->urutan }}</td>
                         <td><strong>{{ $j->nama_jabatan }}</strong></td>
                         <td class="kecil"><code>{{ $j->kode ?? '—' }}</code></td>
                         <td><span class="badge {{ $j->lingkup === 'kelas' ? 'biru' : 'kuning' }}">{{ $j->lingkup }}</span></td>
@@ -69,10 +68,6 @@
                 <div class="bidang">
                     <label for="kuota">Kuota</label>
                     <input id="kuota" type="number" name="kuota" min="1" max="50" value="{{ old('kuota', $edit->kuota) }}" required>
-                </div>
-                <div class="bidang">
-                    <label for="urutan">Urutan tampil</label>
-                    <input id="urutan" type="number" name="urutan" min="0" max="255" value="{{ old('urutan', $edit->urutan) }}" required>
                 </div>
             </div>
             <div class="bidang">

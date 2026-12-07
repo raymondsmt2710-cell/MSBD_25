@@ -15,7 +15,6 @@ class JabatanSeeder extends Seeder
                 'kode' => 'ketua_kelas',
                 'lingkup' => 'kelas',
                 'kuota' => 1,
-                'urutan' => 1,
                 'fungsi' => 'Mengoordinasikan kegiatan kelas, memimpin rapat, dan menjadi penghubung utama dengan wali kelas.',
             ],
             [
@@ -23,7 +22,6 @@ class JabatanSeeder extends Seeder
                 'kode' => 'wakil_ketua_kelas',
                 'lingkup' => 'kelas',
                 'kuota' => 1,
-                'urutan' => 2,
                 'fungsi' => 'Membantu ketua kelas dan menggantikan tugas ketua saat berhalangan.',
             ],
             [
@@ -31,7 +29,6 @@ class JabatanSeeder extends Seeder
                 'kode' => 'sekretaris_kelas',
                 'lingkup' => 'kelas',
                 'kuota' => 1,
-                'urutan' => 3,
                 'fungsi' => 'Mengelola administrasi kelas, daftar anggota, agenda, dan notulen rapat.',
             ],
             [
@@ -39,7 +36,6 @@ class JabatanSeeder extends Seeder
                 'kode' => 'bendahara_kelas',
                 'lingkup' => 'kelas',
                 'kuota' => 1,
-                'urutan' => 4,
                 'fungsi' => 'Mengelola iuran dan kas kelas serta mencatat pemasukan dan pengeluaran.',
             ],
             [
@@ -47,7 +43,6 @@ class JabatanSeeder extends Seeder
                 'kode' => 'seksi_kebersihan',
                 'lingkup' => 'kelas',
                 'kuota' => 1,
-                'urutan' => 5,
                 'fungsi' => 'Mengoordinasikan kebersihan dan kerapian kelas.',
             ],
             [
@@ -55,7 +50,6 @@ class JabatanSeeder extends Seeder
                 'kode' => 'seksi_keamanan',
                 'lingkup' => 'kelas',
                 'kuota' => 1,
-                'urutan' => 6,
                 'fungsi' => 'Mengoordinasikan keamanan dan ketertiban kelas.',
             ],
             [
@@ -63,7 +57,6 @@ class JabatanSeeder extends Seeder
                 'kode' => 'ketua_organisasi',
                 'lingkup' => 'organisasi',
                 'kuota' => 1,
-                'urutan' => 1,
                 'fungsi' => 'Memimpin organisasi, mengoordinasikan pengurus, dan menetapkan program kerja.',
             ],
             [
@@ -71,7 +64,6 @@ class JabatanSeeder extends Seeder
                 'kode' => 'wakil_ketua_organisasi',
                 'lingkup' => 'organisasi',
                 'kuota' => 1,
-                'urutan' => 2,
                 'fungsi' => 'Membantu ketua organisasi dan menggantikan tugas ketua saat berhalangan.',
             ],
             [
@@ -79,7 +71,6 @@ class JabatanSeeder extends Seeder
                 'kode' => 'sekretaris_organisasi',
                 'lingkup' => 'organisasi',
                 'kuota' => 1,
-                'urutan' => 3,
                 'fungsi' => 'Mengelola administrasi, notulen, dan arsip organisasi.',
             ],
             [
@@ -87,7 +78,6 @@ class JabatanSeeder extends Seeder
                 'kode' => 'bendahara_organisasi',
                 'lingkup' => 'organisasi',
                 'kuota' => 1,
-                'urutan' => 4,
                 'fungsi' => 'Mengelola keuangan organisasi dan menyusun laporan penggunaan dana.',
             ],
             [
@@ -95,7 +85,6 @@ class JabatanSeeder extends Seeder
                 'kode' => 'koordinator_bidang',
                 'lingkup' => 'organisasi',
                 'kuota' => 5,
-                'urutan' => 5,
                 'fungsi' => 'Mengoordinasikan pelaksanaan kegiatan pada bidang yang ditetapkan.',
             ],
         ];

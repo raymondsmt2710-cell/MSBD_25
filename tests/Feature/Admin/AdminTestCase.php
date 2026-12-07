@@ -102,8 +102,8 @@ abstract class AdminTestCase extends TestCase
             'tanggal_selesai' => today()->toDateString(), 'alasan' => 'Demam', 'status' => 'menunggu', 'diajukan_pada' => now(),
         ]);
 
-        $d['id_bendahara'] = DB::table('jabatan')->insertGetId(['nama_jabatan' => 'Bendahara', 'lingkup' => 'kelas', 'kuota' => 1, 'urutan' => 3]);
-        $d['id_ketua_org'] = DB::table('jabatan')->insertGetId(['nama_jabatan' => 'Ketua', 'lingkup' => 'organisasi', 'kuota' => 1, 'urutan' => 1]);
+        $d['id_bendahara'] = DB::table('jabatan')->insertGetId(['nama_jabatan' => 'Bendahara', 'lingkup' => 'kelas', 'kuota' => 1]);
+        $d['id_ketua_org'] = DB::table('jabatan')->insertGetId(['nama_jabatan' => 'Ketua', 'lingkup' => 'organisasi', 'kuota' => 1]);
         $d['id_org'] = DB::table('organisasi')->insertGetId(['nama_organisasi' => 'OSIS', 'singkatan' => 'OSIS', 'id_pembina' => $d['id_guru2']]);
 
         $d['id_transaksi'] = DB::table('transaksi_kas')->insertGetId([

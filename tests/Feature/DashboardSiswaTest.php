@@ -317,7 +317,6 @@ class DashboardSiswaTest extends TestCase
             'nama_jabatan' => 'Ketua Kelas',
             'lingkup' => 'kelas',
             'kuota' => 1,
-            'urutan' => 1,
         ]);
 
         $idTa = DB::table('tahun_ajaran')->insertGetId([

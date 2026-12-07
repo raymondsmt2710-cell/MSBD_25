@@ -21,11 +21,10 @@ class JabatanController extends AdminController
             ->selectRaw('(SELECT COUNT(*) FROM pengurus_kelas pk WHERE pk.id_jabatan = j.id_jabatan)
                        + (SELECT COUNT(*) FROM pengurus_organisasi po WHERE po.id_jabatan = j.id_jabatan) AS dipakai')
             ->orderBy('j.lingkup')
-            ->orderBy('j.urutan')
             ->orderBy('j.nama_jabatan')
             ->get();
 
-        return view('admin.jabatan.index', ['jabatan' => $jabatan, 'edit' => $edit ?? new Jabatan(['kuota' => 1, 'urutan' => 0])]);
+        return view('admin.jabatan.index', ['jabatan' => $jabatan, 'edit' => $edit ?? new Jabatan(['kuota' => 1])]);
     }
 
     public function edit(Jabatan $jabatan)
@@ -78,7 +77,6 @@ class JabatanController extends AdminController
             'fungsi' => ['nullable', 'string', 'max:500'],
             'lingkup' => ['required', Rule::in(['kelas', 'organisasi'])],
             'kuota' => ['required', 'integer', 'min:1', 'max:50'],
-            'urutan' => ['required', 'integer', 'min:0', 'max:255'],
         ], [
             'nama_jabatan.unique' => 'Jabatan dengan nama dan lingkup yang sama sudah ada.',
             'kode.unique' => 'Kode jabatan sudah dipakai pada lingkup yang sama.',

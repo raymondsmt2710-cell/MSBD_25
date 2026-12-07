@@ -18,6 +18,7 @@ class BerandaController extends Controller
             return redirect()->to(match ($peran) {
                 'guru' => route('guru.beranda'),
                 'siswa' => route('siswa.pemilihan.index'),
+                'bendahara_kas' => route('siswa.beranda'),
                 'orang_tua' => route('ortu.index'),
                 'admin' => route('admin.dashboard'),
                 default => route('kelola.pemilihan.index'),
@@ -29,8 +30,8 @@ class BerandaController extends Controller
         $fitur = [
             [
                 'ikon' => 'qr-code-scan',
-                'judul' => 'Presensi QR Sekali Pakai',
-                'deskripsi' => 'Guru membuka sesi, siswa memindai QR yang hanya berlaku sekali. Kehadiran tercatat otomatis.',
+                'judul' => 'Presensi QR per Sesi',
+                'deskripsi' => 'Guru membuka sesi dan menampilkan QR. Setiap siswa hanya tercatat sekali per sesi, dan lokasi pemindaian ikut direkam.',
             ],
             [
                 'ikon' => 'calendar-week',

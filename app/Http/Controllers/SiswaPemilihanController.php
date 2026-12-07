@@ -107,9 +107,19 @@ class SiswaPemilihanController extends Controller
 
     public function hasil(int $id)
     {
-        $this->idSiswa();
+        $idSiswa = $this->idSiswa();
 
         $pemilihan = Pemilihan::findOrFail($id);
+
+        $terdaftar = DB::table('daftar_pemilih')
+            ->where('id_pemilihan', $id)
+            ->where('id_siswa', $idSiswa)
+            ->exists();
+
+        if (! $terdaftar) {
+            return redirect()->route('siswa.pemilihan.index')
+                ->with('error', 'Anda tidak terdaftar sebagai pemilih pada pemilihan ini.');
+        }
 
         if ($pemilihan->status !== 'selesai') {
             return redirect()->route('siswa.pemilihan.index')

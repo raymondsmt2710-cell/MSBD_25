@@ -46,16 +46,12 @@ class DemoSekolahSeeder extends Seeder
                 ->update(['is_aktif' => false]);
             $tahun->update(['is_aktif' => true]);
 
-            $guruUser = User::firstOrCreate(
+            $guruUser = User::updateOrCreate(
                 ['username' => 'guru1'],
                 ['password_hash' => $hash, 'role' => 'guru', 'is_active' => true],
             );
 
-            if (! Hash::isHashed((string) $guruUser->password_hash)) {
-                $guruUser->update(['password_hash' => $hash]);
-            }
-
-            $guru = Guru::firstOrCreate(
+            $guru = Guru::updateOrCreate(
                 ['id_user' => $guruUser->id_user],
                 [
                     'nip' => '198001012005011001',
@@ -97,16 +93,12 @@ class DemoSekolahSeeder extends Seeder
             $daftarSiswa = [];
 
             foreach ($namaSiswa as $index => $nama) {
-                $user = User::firstOrCreate(
+                $user = User::updateOrCreate(
                     ['username' => 'siswa'.($index + 1)],
                     ['password_hash' => $hash, 'role' => 'siswa', 'is_active' => true],
                 );
 
-                if (! Hash::isHashed((string) $user->password_hash)) {
-                    $user->update(['password_hash' => $hash]);
-                }
-
-                $siswa = Siswa::firstOrCreate(
+                $siswa = Siswa::updateOrCreate(
                     ['id_user' => $user->id_user],
                     [
                         'nis' => '2026'.str_pad((string) ($index + 1), 3, '0', STR_PAD_LEFT),
@@ -155,21 +147,12 @@ class DemoSekolahSeeder extends Seeder
 
 
 
-            $userBendaharaKas = User::firstOrCreate(
+            $userBendaharaKas = User::updateOrCreate(
                 ['username' => 'bendahara'],
                 ['password_hash' => $hash, 'role' => Role::BendaharaKas, 'is_active' => true],
             );
 
-            if (! Hash::isHashed((string) $userBendaharaKas->password_hash)) {
-                $userBendaharaKas->update(['password_hash' => $hash]);
-            }
-
-
-            if ($userBendaharaKas->role !== Role::BendaharaKas) {
-                $userBendaharaKas->update(['role' => Role::BendaharaKas]);
-            }
-
-            $siswaBendaharaKas = Siswa::firstOrCreate(
+            $siswaBendaharaKas = Siswa::updateOrCreate(
                 ['id_user' => $userBendaharaKas->id_user],
                 [
                     'nis' => '2026099',
@@ -192,16 +175,12 @@ class DemoSekolahSeeder extends Seeder
                 ['no_absen' => $noAbsenBendahara + 1],
             );
 
-            $orangTuaUser = User::firstOrCreate(
+            $orangTuaUser = User::updateOrCreate(
                 ['username' => 'ortu1'],
                 ['password_hash' => $hash, 'role' => 'orang_tua', 'is_active' => true],
             );
 
-            if (! Hash::isHashed((string) $orangTuaUser->password_hash)) {
-                $orangTuaUser->update(['password_hash' => $hash]);
-            }
-
-            $orangTua = OrangTua::firstOrCreate(
+            $orangTua = OrangTua::updateOrCreate(
                 ['id_user' => $orangTuaUser->id_user],
                 [
                     'nama' => 'Bapak Ahmad',
@@ -385,7 +364,7 @@ class DemoSekolahSeeder extends Seeder
             ['nama_mapel' => 'Matematika'],
         );
 
-        $hari = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'][now()->dayOfWeek] ?? 'senin';
+        $hari = [1 => 'senin', 2 => 'selasa', 3 => 'rabu', 4 => 'kamis', 5 => 'jumat', 6 => 'sabtu'][now()->dayOfWeekIso] ?? 'senin';
 
         JadwalPelajaran::firstOrCreate(
             [

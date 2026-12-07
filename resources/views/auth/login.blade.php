@@ -104,7 +104,7 @@
                 <div class="daftar-fitur">
                     <div class="baris-fitur">
                         <span class="tanda"><x-ikon nama="check-lg" ukuran="10" /></span>
-                        <span>Presensi QR sekali pakai</span>
+                        <span>Presensi QR per sesi</span>
                     </div>
                     <div class="baris-fitur">
                         <span class="tanda"><x-ikon nama="check-lg" ukuran="10" /></span>

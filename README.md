@@ -15,7 +15,7 @@ SMAN 1 Kabanjahe belum memiliki sistem pembelajaran digital yang terpadu. Kegiat
 
 | No | Fitur | Deskripsi Singkat |
 | --- | --- | --- |
-| 1 | Presensi qr code sekali pakai | Pencatatan kehadiran dengan qr code sekali pakai, dilengkapi wadah pengajuan alasan ketidakhadiran |
+| 1 | Presensi QR per sesi | Pencatatan kehadiran dengan QR sesi; satu siswa hanya tercatat sekali per sesi, dilengkapi perekaman lokasi dan wadah pengajuan alasan ketidakhadiran |
 | 2 | Roster kelas digital | Penyajian daftar siswa dan jadwal kelas secara digital |
 | 3 | Pemilihan suara elektronik | Pemungutan dan rekapitulasi suara Badan Pengurus Harian organisasi sekolah |
 | 4 | Pencatatan kas kelas | Pencatatan pemasukan dan pengeluaran kas kelas secara transparan |
@@ -85,6 +85,11 @@ Fitur presensi memakai view, function, procedure, dan trigger MySQL, jadi aplika
 sebaiknya dijalankan dengan MySQL. Konfigurasi MySQL disimpan terpisah di `.env.mysql`
 sehingga `.env` bawaan (SQLite) tidak berubah.
 
+Validasi radius presensi bersifat opsional. Isi `SEKOLAH_LATITUDE`,
+`SEKOLAH_LONGITUDE`, dan `SEKOLAH_RADIUS_METER` di `.env` untuk menolak pemindaian
+di luar area sekolah. Tanpa konfigurasi ini, lokasi hanya direkam sebagai bukti
+dan dapat diperiksa guru.
+
 ```bash
 # 0. Buat salinan konfigurasi MySQL, lalu isi DB_CONNECTION=mysql, DB_DATABASE,
 #    DB_USERNAME, DB_PASSWORD, DB_USERNAME_* dan DB_PASSWORD_* untuk akun per peran
@@ -93,9 +98,9 @@ cp .env .env.mysql
 # 1. Buat database
 mysql -u root -e "CREATE DATABASE IF NOT EXISTS elearning_smansa CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 
-# 2. Jalankan migrasi (termasuk view/function/procedure/trigger/index/user & grant) dan data demo
-php artisan migrate:fresh --env=mysql --force
-php artisan db:seed --class=DemoSekolahSeeder --env=mysql --force
+# 2. Jalankan migrasi (termasuk view/function/procedure/trigger/index/user & grant) dan data demo lengkap
+#    `DatabaseSeeder` menjalankan `JabatanSeeder` + `DemoLengkapSeeder`.
+php artisan migrate:fresh --seed --env=mysql --force
 
 # 3. Build aset frontend (sekali saja / setiap kali aset berubah)
 npm run build
@@ -108,12 +113,17 @@ Buka `http://127.0.0.1:8000`. Semua akun demo memakai password `password`:
 
 | Username | Peran | Kegunaan |
 | --- | --- | --- |
-| `admin` | Administrator | Semua modul: kas, denah, dashboard |
-| `guru1` | Guru / wali kelas | Buka sesi presensi, tampilkan QR |
-| `siswa1` | Siswa (Ketua Kelas) | Riwayat presensi, kelola denah kelas |
-| `siswa2` | Siswa (Bendahara) | Catat dan verifikasi kas kelas |
-| `ortu1` | Orang tua | Lihat kas dan denah anak (hanya-baca) |
-| `bendahara` | Siswa Bendahara Kas | Kelola kas kelasnya: catat transaksi, verifikasi iuran |
+| `admin` | Administrator | Semua modul: kas, denah, dashboard, akun |
+| `guru1`–`guru4` | Guru / wali kelas | Buka sesi presensi, tampilkan QR, lihat rekap |
+| `siswa1` | Siswa (Ketua Kelas XI IPA 1) | Riwayat presensi, melihat kas dan denah kelas (hanya-baca) |
+| `siswa2`–`siswa23` | Siswa | Presensi, pemilihan, kas dan denah sesuai kelas |
+| `siswa4` | Siswa (Bendahara Kelas XI IPA 1) | Catat dan verifikasi kas kelas |
+| `ortu1`–`ortu3` | Orang tua/wali | Lihat presensi, kas, dan denah anak (hanya-baca) |
+| `bendahara` | Siswa Bendahara Kas (XI IPA 2) | Kelola kas kelasnya: catat transaksi, verifikasi iuran |
+
+Seeder juga menyiapkan 4 kelas, 24 siswa, 4 guru, 3 orang tua, jadwal, sesi
+presensi, iuran kas, denah, pengurus kelas/organisasi, serta tiga pemilihan
+(OSIS berlangsung, OSIS selesai, MPK draf).
 
 ### Orang tua melaporkan pembayaran iuran
 
@@ -140,8 +150,10 @@ Selain empat peran bawaan (`admin`, `guru`, `siswa`, `orang_tua`), tersedia pera
 sehingga presensi, perangkat, dan pemilihan berjalan seperti biasa — tetapi
 mendapat hak tambahan untuk mengelola kas **kelasnya sendiri**: mencatat dan
 membatalkan transaksi, membuat tagihan iuran, serta memverifikasi/membatalkan
-iuran. Hak ini melekat pada akunnya (kolom `users.role`), tidak bergantung pada
-nama jabatan, dan tidak memberi akses ke panel administrator maupun kelas lain.
+iuran. Hak ini diberikan jika akun memakai peran `bendahara_kas` **atau** siswa
+tersebut menjabat sebagai bendahara di kelasnya. Hak tersebut tidak bergantung
+pada peran Ketua Kelas dan tidak memberi akses ke panel administrator maupun
+kelas lain.
 
 Untuk membuatnya: **Admin → Akun Pengguna → Tambah**, pilih peran
 "Siswa Bendahara Kas", lalu lengkapi profil siswanya seperti akun siswa biasa.

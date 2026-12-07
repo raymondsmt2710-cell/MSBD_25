@@ -32,7 +32,7 @@ class BerandaTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Presensi QR Sekali Pakai')
+            ->assertSee('Presensi QR per Sesi')
             ->assertSee('Pemilihan Suara Elektronik')
             ->assertSee('Denah Kelas')
             ->assertSee('Pemantauan Orang Tua');

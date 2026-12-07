@@ -11,9 +11,12 @@ use Illuminate\Support\Facades\Schema;
  *
  * Fitur rapat tidak termasuk lingkup yang disetujui klien dan tidak pernah
  * didokumentasikan pada laporan (kata "rapat" tidak muncul satu kali pun pada
- * dokumen laporan). Karena migrasi pembuatnya sudah terjalankan di production,
- * penghapusan dilakukan lewat migrasi baru ini, bukan dengan menyunting atau
- * membuang berkas migrasi lama.
+ * dokumen laporan).
+ *
+ * Berkas migrasi pembuat tabel rapat sudah dihapus seluruhnya, sehingga pada
+ * basis data baru tabelnya tidak pernah dibuat dan migrasi ini hanya bertindak
+ * sebagai penjaga. Pada basis data yang sudah terlanjur menjalankannya
+ * (production), migrasi ini yang menghapus tabel beserta hak aksesnya.
  *
  * Urutan drop penting: `rapat_presensi` memiliki foreign key ke `rapat`,
  * sehingga tabel anak harus dihapus lebih dahulu.
@@ -52,9 +55,10 @@ return new class extends Migration
                 try {
                     DB::unprepared("REVOKE ALL PRIVILEGES ON `{$db}`.`{$tabel}` FROM '{$akun}'@'{$host}'");
                 } catch (QueryException $e) {
-                    // 1141/1142/1146/1044: hak atau tabelnya memang sudah tidak ada.
+                    // 1147: grant memang tidak pernah ada (kondisi normal pada
+                    // basis data baru). 1044/1142/1146: hak atau tabelnya tidak ada.
                     $kode = (int) ($e->errorInfo[1] ?? 0);
-                    if (! in_array($kode, [1044, 1141, 1142, 1146, 1227], true)) {
+                    if (! in_array($kode, [1044, 1142, 1146, 1147, 1227], true)) {
                         throw $e;
                     }
 

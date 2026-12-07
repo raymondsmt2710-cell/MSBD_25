@@ -102,14 +102,13 @@
 
 
         .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;text-transform:capitalize}
-        .badge.hadir{background:#dcfce7;color:#166534}
-        .badge.izin,.badge.sakit{background:#fef9c3;color:#854d0e}
-        .badge.alpa{background:#fee2e2;color:#991b1b}
-        .badge.belum{background:#e5e7eb;color:#374151}
-        .badge.draft{background:#e5e7eb;color:#374151}
-        .badge.terbuka{background:#fef9c3;color:#854d0e}
-        .badge.ditutup{background:#dbeafe;color:#1e40af}
-        .badge.disahkan{background:#dcfce7;color:#166534}
+        /* Warna badge mengikuti $enum->warna(); daftar di bawah hanya memetakan
+           nama warna ke palet, bukan memetakan status satu per satu. */
+        .badge.gray{background:#e5e7eb;color:#374151}
+        .badge.amber{background:#fef9c3;color:#854d0e}
+        .badge.emerald{background:#dcfce7;color:#166534}
+        .badge.blue{background:#dbeafe;color:#1e40af}
+        .badge.rose{background:#fee2e2;color:#991b1b}
         .kecil{font-size:11px;color:#9ca3af}
 
 

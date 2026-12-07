@@ -93,11 +93,9 @@ class RapatController extends Controller
         $this->authorize('rapat.kelola', $rapat->kelas);
 
         abort_if($rapat->status === StatusRapat::Disahkan, 422, 'Presensi rapat yang sudah disahkan tidak dapat diubah.');
-        abort_unless(
-            in_array($rapat->status, [StatusRapat::Terbuka, StatusRapat::Ditutup], true),
-            422,
-            'Presensi hanya dapat diubah saat rapat terbuka atau ditutup.'
-        );
+        if (! in_array($rapat->status, [StatusRapat::Terbuka, StatusRapat::Ditutup], true)) {
+            return $this->tolak($request, 'Presensi hanya dapat diubah saat rapat terbuka atau ditutup.');
+        }
 
         $data = $request->validate([
             'presensi' => ['array'],
@@ -110,7 +108,9 @@ class RapatController extends Controller
         $idDikirim = collect($data['presensi'] ?? [])->pluck('id_siswa');
         $idLuar = $idDikirim->diff($idAnggota);
 
-        abort_if($idLuar->isNotEmpty(), 422, 'Siswa tersebut bukan anggota kelas rapat ini.');
+        if ($idLuar->isNotEmpty()) {
+            return $this->tolak($request, 'Siswa tersebut bukan anggota kelas rapat ini.');
+        }
 
         DB::transaction(function () use ($data, $rapat, $request) {
             foreach ($data['presensi'] ?? [] as $baris) {
@@ -140,7 +140,9 @@ class RapatController extends Controller
     {
         $this->authorize('rapat.notulen', $rapat->kelas);
 
-        abort_if($rapat->status === StatusRapat::Disahkan, 422, 'Notulen rapat yang sudah disahkan tidak dapat diubah.');
+        if ($rapat->status === StatusRapat::Disahkan) {
+            return $this->tolak($request, 'Notulen rapat yang sudah disahkan tidak dapat diubah.');
+        }
 
         $request->validate([
             'notulen' => ['required', 'string', 'max:20000'],
@@ -151,12 +153,17 @@ class RapatController extends Controller
         return back()->with('success', 'Notulen disimpan.');
     }
 
-    public function tutup(Rapat $rapat)
+    public function tutup(Request $request, Rapat $rapat)
     {
         $this->authorize('rapat.kelola', $rapat->kelas);
 
-        abort_unless($rapat->status === StatusRapat::Terbuka, 422, 'Hanya rapat terbuka yang dapat ditutup.');
-        abort_if(blank($rapat->notulen), 422, 'Notulen wajib diisi sebelum rapat ditutup.');
+        if ($rapat->status !== StatusRapat::Terbuka) {
+            return $this->tolak($request, 'Hanya rapat terbuka yang dapat ditutup.');
+        }
+
+        if (blank($rapat->notulen)) {
+            return $this->tolak($request, 'Notulen wajib diisi sebelum rapat ditutup.');
+        }
 
         $rapat->update(['status' => StatusRapat::Ditutup]);
 
@@ -167,7 +174,9 @@ class RapatController extends Controller
     {
         $this->authorize('rapat.sahkan', $rapat);
 
-        abort_unless($rapat->status === StatusRapat::Ditutup, 422, 'Hanya rapat yang sudah ditutup dapat disahkan.');
+        if ($rapat->status !== StatusRapat::Ditutup) {
+            return $this->tolak($request, 'Hanya rapat yang sudah ditutup dapat disahkan.');
+        }
 
         $rapat->update([
             'status' => StatusRapat::Disahkan,
@@ -176,5 +185,17 @@ class RapatController extends Controller
         ]);
 
         return back()->with('success', 'Rapat disahkan dan dikunci.');
+    }
+
+    /**
+     * Menolak transisi status yang tidak sah. Pengguna browser dikembalikan ke
+     * halaman rapat dengan notifikasi merah (bukan halaman galat 422 mentah),
+     * sedangkan permintaan non-HTML (mis. uji atau API) tetap menerima 422.
+     */
+    private function tolak(Request $request, string $pesan)
+    {
+        abort_if($request->expectsJson(), 422, $pesan);
+
+        return back()->with('error', $pesan);
     }
 }

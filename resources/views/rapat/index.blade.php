@@ -57,7 +57,7 @@
                                 <td data-label="Kelas">{{ $r->kelas?->nama_kelas }}</td>
                                 <td data-label="Jenis">{{ $r->jenis?->label() }}</td>
                                 <td data-label="Status">
-                                    <span class="badge {{ $r->status?->value }}">{{ $r->status?->label() }}</span>
+                                    <span class="badge {{ $r->status?->warna() }}">{{ $r->status?->label() }}</span>
                                 </td>
                                 <td data-label="Aksi">
                                     <a class="btn garis" href="{{ route('siswa.rapat.show', $r) }}">Lihat</a>

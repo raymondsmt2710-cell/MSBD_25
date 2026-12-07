@@ -137,7 +137,7 @@ class RapatTest extends TestCase
         $luar = $this->siswaLuarKelas();
 
         $this->actingAs($this->sekolah['sekretaris'])
-            ->patch(route('siswa.rapat.presensi', $rapat), ['presensi' => [
+            ->patchJson(route('siswa.rapat.presensi', $rapat), ['presensi' => [
                 ['id_siswa' => $this->sekolah['siswa'][0]->id_siswa, 'status' => 'hadir'],
                 ['id_siswa' => $luar->id_siswa, 'status' => 'hadir'],
             ]])
@@ -164,7 +164,8 @@ class RapatTest extends TestCase
 
         $this->actingAs($this->sekolah['sekretaris'])
             ->patch(route('siswa.rapat.tutup', $rapat))
-            ->assertStatus(422);
+            ->assertRedirect()
+            ->assertSessionHas('error', 'Notulen wajib diisi sebelum rapat ditutup.');
 
         $this->assertSame(StatusRapat::Terbuka, $rapat->fresh()->status);
     }
@@ -194,10 +195,13 @@ class RapatTest extends TestCase
 
         $this->actingAs($this->sekolah['sekretaris'])
             ->patch(route('siswa.rapat.notulen', $rapat), ['notulen' => 'Diubah setelah sah.'])
-            ->assertStatus(422);
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertSame('Notulen final.', $rapat->fresh()->notulen);
 
         $this->actingAs($this->sekolah['sekretaris'])
-            ->patch(route('siswa.rapat.presensi', $rapat), ['presensi' => []])
+            ->patchJson(route('siswa.rapat.presensi', $rapat), ['presensi' => []])
             ->assertStatus(422);
     }
 
@@ -212,13 +216,17 @@ class RapatTest extends TestCase
 
         $this->actingAs($this->sekolah['ketua'])
             ->patch(route('siswa.rapat.sahkan', $rapat))
-            ->assertStatus(422);
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertSame(StatusRapat::Disahkan, $rapat->fresh()->status);
 
         $lain = $this->rapatDraft();
 
         $this->actingAs($this->sekolah['sekretaris'])
             ->patch(route('siswa.rapat.tutup', $lain))
-            ->assertStatus(422);
+            ->assertRedirect()
+            ->assertSessionHas('error', 'Hanya rapat terbuka yang dapat ditutup.');
     }
 
     public function test_siswa_biasa_hanya_melihat_baris_presensinya_sendiri(): void
@@ -301,7 +309,7 @@ class RapatTest extends TestCase
         $this->assertCount(0, $rapat->fresh()->presensi);
     }
 
-    public function test_badge_status_rapat_memiliki_gaya_warna(): void
+    public function test_badge_status_rapat_memakai_warna_dari_enum(): void
     {
         $rapat = $this->rapatDraft();
 
@@ -310,12 +318,23 @@ class RapatTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        foreach (['draft', 'terbuka', 'ditutup', 'disahkan'] as $status) {
-            $this->assertStringContainsString(
-                '.badge.'.$status,
-                $html,
-                "Gaya badge status rapat '{$status}' belum didefinisikan."
-            );
+        $this->assertStringContainsString('badge '.StatusRapat::Draft->warna(), $html);
+
+        foreach (['gray', 'amber', 'blue', 'emerald', 'rose'] as $warna) {
+            $this->assertStringContainsString('.badge.'.$warna, $html, "Palet '{$warna}' belum didefinisikan.");
+        }
+    }
+
+    public function test_setiap_status_rapat_dan_presensi_punya_warna_berpalet(): void
+    {
+        $palet = ['gray', 'amber', 'blue', 'emerald', 'rose'];
+
+        foreach (StatusRapat::cases() as $status) {
+            $this->assertContains($status->warna(), $palet, "Warna {$status->value} di luar palet.");
+        }
+
+        foreach (StatusPresensiRapat::cases() as $status) {
+            $this->assertContains($status->warna(), $palet, "Warna {$status->value} di luar palet.");
         }
     }
 

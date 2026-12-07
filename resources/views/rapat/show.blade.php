@@ -31,7 +31,7 @@
                 <div class="data-item">
                     <div class="kunci">Status</div>
                     <div class="nilai">
-                        <span class="badge {{ $rapat->status?->value }}">{{ $rapat->status?->label() }}</span>
+                        <span class="badge {{ $rapat->status?->warna() }}">{{ $rapat->status?->label() }}</span>
                     </div>
                 </div>
                 <div class="data-item">
@@ -111,9 +111,9 @@
                                 <td data-label="Nama">{{ $anggota->siswa?->nama_siswa }}</td>
                                 <td data-label="Status">
                                     @if ($status)
-                                        <span class="badge {{ $status->status?->value }}">{{ $status->status?->label() }}</span>
+                                        <span class="badge {{ $status->status?->warna() }}">{{ $status->status?->label() }}</span>
                                     @else
-                                        <span class="badge belum">Belum dicatat</span>
+                                        <span class="badge gray">Belum dicatat</span>
                                     @endif
                                 </td>
                                 <td data-label="Keterangan">{{ $status?->keterangan ?: '—' }}</td>
@@ -133,7 +133,7 @@
                             <tr>
                                 <td data-label="Nama">{{ $baris->siswa?->nama_siswa }}</td>
                                 <td data-label="Status">
-                                    <span class="badge {{ $baris->status?->value }}">{{ $baris->status?->label() }}</span>
+                                    <span class="badge {{ $baris->status?->warna() }}">{{ $baris->status?->label() }}</span>
                                 </td>
                                 <td data-label="Keterangan">{{ $baris->keterangan ?: '—' }}</td>
                             </tr>

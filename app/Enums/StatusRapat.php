@@ -24,7 +24,8 @@ enum StatusRapat: string
         return match ($this) {
             self::Draft => 'gray',
             self::Terbuka => 'amber',
-            self::Ditutup, self::Disahkan => 'emerald',
+            self::Ditutup => 'blue',
+            self::Disahkan => 'emerald',
         };
     }
 

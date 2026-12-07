@@ -1,11 +1,12 @@
 <?php
 
-use App\Enums\JenisRapat;
-use App\Enums\StatusRapat;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Fitur rapat sudah dihapus (lihat migrasi 2026_12_09_000001). Nilai enum
+// ditulis langsung di sini supaya migrasi ini tetap bisa dijalankan pada
+// database baru tanpa bergantung pada class App\Enums\*Rapat yang telah hilang.
 return new class extends Migration
 {
     public function up(): void
@@ -15,8 +16,8 @@ return new class extends Migration
             $table->unsignedInteger('id_kelas');
             $table->string('judul', 150);
             $table->date('tanggal');
-            $table->enum('jenis', JenisRapat::values());
-            $table->enum('status', StatusRapat::values())->default(StatusRapat::Draft->value);
+            $table->enum('jenis', ['kelas', 'pengurus']);
+            $table->enum('status', ['draft', 'terbuka', 'ditutup', 'disahkan'])->default('draft');
             $table->text('notulen')->nullable();
             $table->unsignedInteger('dibuat_oleh');
             $table->unsignedInteger('disahkan_oleh')->nullable();

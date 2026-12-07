@@ -10,7 +10,12 @@
             @if ($kelas->tahun_ajaran) · {{ $kelas->tahun_ajaran }} @endif
         </p>
     </div>
-    <a class="btn garis" href="{{ route('perangkat.index') }}">← Kembali</a>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        @if ($bolehKelola)
+            <a class="btn" href="{{ route('perangkat.kelola.kelas', $kelas->id_kelas) }}">Kelola Pengurus</a>
+        @endif
+        <a class="btn garis" href="{{ route('perangkat.index') }}">← Kembali</a>
+    </div>
 </div>
 
 <div class="kartu">

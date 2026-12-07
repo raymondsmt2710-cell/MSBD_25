@@ -19,7 +19,6 @@ use App\Http\Controllers\PerangkatController;
 use App\Http\Controllers\PortalOrangTuaController;
 use App\Http\Controllers\PresensiGuruController;
 use App\Http\Controllers\PresensiSiswaController;
-use App\Http\Controllers\RapatController;
 use App\Http\Controllers\SiswaPemilihanController;
 use App\Support\PolaRute;
 use Illuminate\Support\Facades\Route;
@@ -129,6 +128,8 @@ Route::middleware(['auth', 'role:guru,admin'])->prefix('kelola/perangkat')->name
     Route::get('/', [KelolaPerangkatController::class, 'index'])->name('index');
     Route::get('/kelas/{id}', [KelolaPerangkatController::class, 'kelas'])->whereNumber('id')->name('kelas');
     Route::post('/kelas/{id}', [KelolaPerangkatController::class, 'simpanKelas'])->whereNumber('id')->name('kelas.simpan');
+    Route::delete('/kelas/{id}/pengurus/{idPengurus}', [KelolaPerangkatController::class, 'cabutKelas'])
+        ->whereNumber('id')->whereNumber('idPengurus')->name('kelas.cabut');
     Route::get('/organisasi/{id}', [KelolaPerangkatController::class, 'organisasi'])->whereNumber('id')->name('organisasi');
     Route::post('/organisasi/{id}', [KelolaPerangkatController::class, 'simpanOrganisasi'])->whereNumber('id')->name('organisasi.simpan');
 });
@@ -167,17 +168,6 @@ Route::middleware('auth')->prefix('denah')->name('denah.')->group(function () {
     Route::patch('/ruangan/{ruangan}/status', [RuanganSekolahController::class, 'status'])->name('ruangan.status');
 });
 
-Route::middleware(['auth', 'role:siswa,bendahara_kas,guru,admin'])
-    ->prefix('siswa/rapat')->name('siswa.rapat.')
-    ->group(function () {
-        Route::get('/', [RapatController::class, 'index'])->name('index');
-        Route::get('/{rapat}', [RapatController::class, 'show'])->name('show');
-        Route::post('/', [RapatController::class, 'store'])->name('store');
-        Route::patch('/{rapat}/buka', [RapatController::class, 'buka'])->name('buka');
-        Route::patch('/{rapat}/presensi', [RapatController::class, 'presensi'])->name('presensi');
-        Route::patch('/{rapat}/notulen', [RapatController::class, 'notulen'])->name('notulen');
-        Route::patch('/{rapat}/tutup', [RapatController::class, 'tutup'])->name('tutup');
-        Route::patch('/{rapat}/sahkan', [RapatController::class, 'sahkan'])->name('sahkan');
-    });
+
 
 require __DIR__.'/admin.php';

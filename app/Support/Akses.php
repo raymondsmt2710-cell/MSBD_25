@@ -6,7 +6,6 @@ use App\Enums\Role;
 use App\Models\IuranKas;
 use App\Models\Jabatan;
 use App\Models\Kelas;
-use App\Models\Rapat;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -67,6 +66,54 @@ final class Akses
         return collect();
     }
 
+    /**
+     * Kelas yang boleh dilihat pada modul keuangan.
+     *
+     * Guru dibatasi hanya pada kelas yang ia walikan, sedangkan peran lain
+     * memakai aturan kelas umum (daftarKelas). Pemisahan ini sengaja dibuat
+     * agar pembatasan kas tidak ikut menutup modul lain seperti denah.
+     */
+    public function daftarKelasKas(User $user): Collection
+    {
+        if ($user->role === Role::Guru) {
+            return $this->kelasWali($user);
+        }
+
+        return $this->daftarKelas($user);
+    }
+
+    public function kelasWali(User $user): Collection
+    {
+        $guru = $user->guru;
+        if (! $guru) {
+            return collect();
+        }
+
+        return Kelas::query()
+            ->whereHas('tahunAjaran', fn ($q) => $q->where('is_aktif', true))
+            ->where('id_wali_kelas', $guru->id_guru)
+            ->orderBy('nama_kelas')
+            ->get();
+    }
+
+    public function bisaLihatKas(User $user, Kelas $kelas): bool
+    {
+        if ($user->role === Role::Guru) {
+            return $this->waliKelasDari($user, $kelas);
+        }
+
+        return $this->bisaLihatKelas($user, $kelas);
+    }
+
+    /**
+     * Apakah pengguna berhak melihat menu keuangan sama sekali.
+     * Guru yang bukan wali kelas manapun tidak mendapat menu ini.
+     */
+    public function punyaKas(User $user): bool
+    {
+        return $this->daftarKelasKas($user)->isNotEmpty();
+    }
+
     public function kelasAktifSiswa(User $user): ?Kelas
     {
         $siswa = $user->siswa;
@@ -83,6 +130,23 @@ final class Akses
     public function kelasTerpilih(User $user, ?int $idKelas = null): ?Kelas
     {
         $daftar = $this->daftarKelas($user);
+
+        if ($idKelas) {
+            $dipilih = $daftar->firstWhere('id_kelas', $idKelas);
+            if ($dipilih) {
+                return $dipilih;
+            }
+        }
+
+        return $daftar->first();
+    }
+
+    /**
+     * Versi kelasTerpilih untuk modul keuangan (memakai aturan daftarKelasKas).
+     */
+    public function kelasTerpilihKas(User $user, ?int $idKelas = null): ?Kelas
+    {
+        $daftar = $this->daftarKelasKas($user);
 
         if ($idKelas) {
             $dipilih = $daftar->firstWhere('id_kelas', $idKelas);
@@ -224,40 +288,6 @@ final class Akses
         return $guru !== null && (int) $kelas->id_wali_kelas === (int) $guru->id_guru;
     }
 
-    public function bisaKelolaRapat(User $user, Kelas $kelas): bool
-    {
-        return $user->role === Role::Admin
-            || $this->waliKelasDari($user, $kelas)
-            || $this->isKetuaKelas($user, $kelas)
-            || $this->isSekretarisKelas($user, $kelas);
-    }
-
-    public function bisaIsiNotulen(User $user, Kelas $kelas): bool
-    {
-        return $user->role === Role::Admin
-            || $this->waliKelasDari($user, $kelas)
-            || $this->isSekretarisKelas($user, $kelas);
-    }
-
-    public function bisaSahkanRapat(User $user, Rapat $rapat): bool
-    {
-        if (! $rapat->kelas) {
-            return false;
-        }
-
-        return $user->role === Role::Admin
-            || $this->waliKelasDari($user, $rapat->kelas)
-            || $this->isKetuaKelas($user, $rapat->kelas);
-    }
-
-    public function bisaLihatRapat(User $user, Rapat $rapat): bool
-    {
-        if (! $rapat->kelas) {
-            return false;
-        }
-
-        return $this->bisaLihatKelas($user, $rapat->kelas);
-    }
 
     public function bisaLihatKelas(User $user, Kelas $kelas): bool
     {

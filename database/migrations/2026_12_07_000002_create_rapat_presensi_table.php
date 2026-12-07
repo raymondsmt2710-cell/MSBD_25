@@ -1,10 +1,11 @@
 <?php
 
-use App\Enums\StatusPresensiRapat;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Lihat catatan di 2026_12_07_000001: enum ditulis langsung karena class
+// App\Enums\StatusPresensiRapat sudah dihapus bersama fitur rapat.
 return new class extends Migration
 {
     public function up(): void
@@ -13,7 +14,7 @@ return new class extends Migration
             $table->increments('id_presensi');
             $table->unsignedInteger('id_rapat');
             $table->unsignedInteger('id_siswa');
-            $table->enum('status', StatusPresensiRapat::values());
+            $table->enum('status', ['hadir', 'izin', 'sakit', 'alpa']);
             $table->text('keterangan')->nullable();
             $table->unsignedInteger('dicatat_oleh');
             $table->timestamps();

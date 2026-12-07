@@ -4,6 +4,18 @@
 <h1>Perangkat Organisasi &amp; Kelas</h1>
 <p class="subjudul">Pilih kelas atau organisasi untuk melihat susunan pengurusnya.</p>
 
+@if ($bisaKelola)
+    <div class="kartu" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div>
+            <strong style="font-size:14px">Anda berhak mengelola pengurus</strong>
+            <p class="kecil" style="margin:4px 0 0">
+                Susunan pengurus kelas dapat diubah, termasuk mencabut jabatan.
+            </p>
+        </div>
+        <a class="btn" href="{{ route('perangkat.kelola.index') }}">Kelola Pengurus</a>
+    </div>
+@endif
+
 <div class="kartu">
     <h2>Kelas</h2>
 

@@ -88,7 +88,7 @@ class ExportKasController extends Controller
 
     private function kelas(Request $request): Kelas
     {
-        $kelas = $this->akses->kelasTerpilih(
+        $kelas = $this->akses->kelasTerpilihKas(
             $request->user(),
             $request->integer('id_kelas') ?: null,
         );

@@ -73,7 +73,44 @@ class KelolaPerangkatController extends Controller
             ->map(fn ($v) => (int) $v)
             ->all();
 
-        return view('perangkat.kelola.kelas', compact('kelas', 'jabatan', 'siswa', 'terpilih'));
+        // Pemegang jabatan beserta id barisnya, dipakai panel "Cabut Jabatan".
+        $pemegang = DB::table('pengurus_kelas as pk')
+            ->join('siswa as s', 's.id_siswa', '=', 'pk.id_siswa')
+            ->where('pk.id_kelas', $id)
+            ->get(['pk.id_pengurus_kelas', 'pk.id_jabatan', 's.nama_siswa', 's.nis'])
+            ->groupBy('id_jabatan');
+
+        // Pilihan siswa per jabatan. Siswa yang sudah memegang jabatan lain tidak
+        // ditawarkan lagi, kecuali yang memang pemegang jabatan itu sendiri agar
+        // nilainya tetap tampil sebagai opsi terpilih.
+        $jabatanPerSiswa = DB::table('pengurus_kelas')
+            ->where('id_kelas', $id)
+            ->pluck('id_jabatan', 'id_siswa');
+
+        $pilihan = [];
+
+        foreach ($jabatan as $j) {
+            $pemegangIni = DB::table('pengurus_kelas')
+                ->where('id_kelas', $id)
+                ->where('id_jabatan', $j->id_jabatan)
+                ->pluck('id_siswa')
+                ->map(fn ($v) => (int) $v)
+                ->all();
+
+            $pilihan[$j->id_jabatan] = $siswa
+                ->reject(function ($s) use ($jabatanPerSiswa, $pemegangIni) {
+                    $sudahPegang = $jabatanPerSiswa->has($s->id_siswa);
+
+                    return $sudahPegang && ! in_array((int) $s->id_siswa, $pemegangIni, true);
+                })
+                ->values();
+        }
+
+        $bolehKelola = auth()->user()->can('perangkat.kelolaKelas', $id);
+
+        return view('perangkat.kelola.kelas', compact(
+            'kelas', 'jabatan', 'siswa', 'terpilih', 'pemegang', 'pilihan', 'bolehKelola'
+        ));
     }
 
 
@@ -138,6 +175,22 @@ class KelolaPerangkatController extends Controller
             ->with('success', 'Susunan pengurus berhasil disimpan.');
     }
 
+
+    public function cabutKelas(int $id, int $idPengurus)
+    {
+        $this->authorize('perangkat.kelolaKelas', $id);
+
+        // Hanya pengurus milik kelas ini yang boleh dicabut lewat rute ini,
+        // supaya wali kelas tidak bisa mencabut jabatan kelas lain.
+        $hapus = DB::table('pengurus_kelas')
+            ->where('id_kelas', $id)
+            ->where('id_pengurus_kelas', $idPengurus)
+            ->delete();
+
+        abort_unless($hapus > 0, 404);
+
+        return back()->with('success', 'Jabatan berhasil dicabut.');
+    }
 
     public function organisasi(Request $request, int $id)
     {

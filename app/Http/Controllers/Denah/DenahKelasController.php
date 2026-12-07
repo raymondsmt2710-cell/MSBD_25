@@ -23,7 +23,7 @@ class DenahKelasController extends Controller
 
     public function data(Request $request, Kelas $kelas): JsonResponse
     {
-        Gate::authorize('kas.lihat', $kelas);
+        Gate::authorize('denah.lihat', $kelas);
 
         $bisaKelola = Gate::allows('denah.kelola-kursi', $kelas);
         $denah = $this->denah->denahAktif($kelas, $bisaKelola, $request->user()->id_user);

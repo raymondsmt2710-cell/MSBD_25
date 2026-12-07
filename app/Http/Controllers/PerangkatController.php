@@ -41,7 +41,11 @@ class PerangkatController extends Controller
             ->orderBy('nama_jabatan')
             ->get();
 
-        return view('perangkat.index', compact('kelas', 'organisasi', 'fungsiJabatan'));
+        // Apakah pengguna berhak mengelola pengurus sama sekali. Dipakai untuk
+        // menampilkan jalan masuk ke halaman kelola tanpa mengetik URL.
+        $bisaKelola = auth()->user()->can('perangkat.kelola');
+
+        return view('perangkat.index', compact('kelas', 'organisasi', 'fungsiJabatan', 'bisaKelola'));
     }
 
     public function kelas(int $id)
@@ -68,7 +72,9 @@ class PerangkatController extends Controller
 
         $jumlahAnggota = DB::table('anggota_kelas')->where('id_kelas', $id)->count();
 
-        return view('perangkat.kelas', compact('kelas', 'jabatan', 'pengurus', 'jumlahAnggota'));
+        $bolehKelola = auth()->user()->can('perangkat.kelolaKelas', $id);
+
+        return view('perangkat.kelas', compact('kelas', 'jabatan', 'pengurus', 'jumlahAnggota', 'bolehKelola'));
     }
 
     public function organisasi(Request $request, int $id)

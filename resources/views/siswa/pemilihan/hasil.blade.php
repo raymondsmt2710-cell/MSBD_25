@@ -1,10 +1,17 @@
 @extends('layouts.pemilihan')
 @section('judul', 'Hasil Pemilihan')
 @section('isi')
-@php $id = $pemilihan->id_pemilihan; $dariKelola = $dariKelola ?? false; @endphp
+@php $id = $pemilihan->id_pemilihan; $dariKelola = $dariKelola ?? false; $selesai = $pemilihan->status === 'selesai'; @endphp
 
 <h1>Perolehan Suara</h1>
-<p class="subjudul">{{ $pemilihan->judul }} — pemilihan telah ditutup.</p>
+<p class="subjudul">
+    {{ $pemilihan->judul }} —
+    @if ($selesai)
+        pemilihan telah ditutup.
+    @else
+        hasil sementara, pemilihan masih berlangsung.
+    @endif
+</p>
 
 <div class="kartu">
     <div class="grid grid-2">
@@ -34,7 +41,9 @@
                 <span>
                     <span class="nomor">No. {{ str_pad((string) $h->nomor_urut, 2, '0', STR_PAD_LEFT) }}</span>
                     <strong>{{ $h->nama_ketua }}</strong>@if ($h->nama_wakil) &amp; {{ $h->nama_wakil }}@endif
-                    @if ($menang)<span class="badge berlangsung">Terbanyak</span>@endif
+                    @if ($menang)
+                        <span class="badge berlangsung">{{ $selesai ? 'Terbanyak' : 'Sementara terbanyak' }}</span>
+                    @endif
                 </span>
                 <span><strong>{{ (int) $h->jumlah_suara }}</strong> suara ({{ number_format($persen, 1) }}%)</span>
             </div>
@@ -46,7 +55,8 @@
 
     <p class="kecil" style="margin:16px 0 0">
         Total suara sah: <strong>{{ (int) $hasil->sum('jumlah_suara') }}</strong>.
-        Hasil dihitung langsung dari database menggunakan view <code>v_hasil_pemilihan</code>.
+        Hasil dihitung langsung dari database menggunakan view
+        <code>{{ $dariKelola ? 'v_kandidat_pemilihan_hasil' : 'v_hasil_pemilihan' }}</code>.
     </p>
 </div>
 

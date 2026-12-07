@@ -413,7 +413,11 @@ class KelolaPemilihanController extends Controller
     {
         $pemilihan = $this->pastikanBoleh($id);
 
-        $hasil = DB::table('v_hasil_pemilihan')
+        // Pengelola perlu melihat perolehan suara yang masuk kapan pun, termasuk
+        // saat pemilihan masih berlangsung. `v_hasil_pemilihan` sengaja
+        // mengosongkan jumlah_suara selama status belum 'selesai', sehingga
+        // halaman ini memakai `v_kandidat_pemilihan_hasil` yang menghitung live.
+        $hasil = DB::table('v_kandidat_pemilihan_hasil')
             ->where('id_pemilihan', $id)
             ->orderByDesc('jumlah_suara')
             ->orderBy('nomor_urut')

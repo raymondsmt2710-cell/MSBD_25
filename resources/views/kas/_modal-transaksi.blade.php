@@ -19,13 +19,13 @@
             <label class="block sm:col-span-1">
                 <span class="mb-1 block text-sm font-medium text-gray-700">Tanggal</span>
                 <input type="date" x-model="form.tanggal"
-                       class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                       class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                 <span x-show="error('tanggal')" x-text="error('tanggal')" class="mt-1 block text-xs text-rose-600"></span>
             </label>
 
             <label class="block sm:col-span-1">
                 <span class="mb-1 block text-sm font-medium text-gray-700">Jenis</span>
-                <select x-model="form.jenis" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                <select x-model="form.jenis" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                     <option value="pemasukan">Pemasukan</option>
                     <option value="pengeluaran">Pengeluaran</option>
                 </select>
@@ -34,7 +34,7 @@
 
             <label class="block sm:col-span-1">
                 <span class="mb-1 block text-sm font-medium text-gray-700">Kategori</span>
-                <select x-model="form.kategori" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                <select x-model="form.kategori" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                     <template x-for="item in kategori" :key="item">
                         <option :value="item" x-text="item"></option>
                     </template>
@@ -45,20 +45,20 @@
             <label class="block sm:col-span-1">
                 <span class="mb-1 block text-sm font-medium text-gray-700">Nominal (Rp)</span>
                 <input type="number" min="1" step="0.01" x-model="form.nominal" placeholder="20000"
-                       class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                       class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                 <span x-show="error('nominal')" x-text="error('nominal')" class="mt-1 block text-xs text-rose-600"></span>
             </label>
 
             <label class="block sm:col-span-2">
                 <span class="mb-1 block text-sm font-medium text-gray-700">Keterangan</span>
                 <textarea x-model="form.keterangan" rows="3" placeholder="Contoh: Iuran keuangan kelas bulan November"
-                          class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"></textarea>
+                          class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal"></textarea>
                 <span x-show="error('keterangan')" x-text="error('keterangan')" class="mt-1 block text-xs text-rose-600"></span>
             </label>
 
             <label class="block sm:col-span-2">
                 <span class="mb-1 block text-sm font-medium text-gray-700">Siswa terkait <span class="font-normal text-gray-400">(opsional)</span></span>
-                <select x-model="form.id_siswa" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                <select x-model="form.id_siswa" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-sekolah-teal focus:ring-sekolah-teal">
                     <option value="">Tidak terkait siswa tertentu</option>
                     <template x-for="item in anggota" :key="item.id_siswa">
                         <option :value="item.id_siswa" x-text="`${item.no_absen ? item.no_absen + '. ' : ''}${item.nama}`"></option>
@@ -80,7 +80,7 @@
                     Batal
                 </button>
                 <button type="submit" :disabled="menyimpan"
-                        class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50">
+                        class="inline-flex items-center gap-2 rounded-lg bg-sekolah-teal px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-sekolah-teal-dark disabled:opacity-50">
                     <svg x-show="menyimpan" class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>

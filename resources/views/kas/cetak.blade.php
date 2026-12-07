@@ -16,7 +16,7 @@
 <body class="bg-gray-100 p-4 text-gray-800 sm:p-8">
     <div class="print-page mx-auto max-w-5xl rounded-xl bg-white p-6 shadow-sm sm:p-10">
         <div class="no-print mb-6 flex justify-end">
-            <button onclick="window.print()" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+            <button onclick="window.print()" class="rounded-lg bg-sekolah-teal px-4 py-2 text-sm font-medium text-white hover:bg-sekolah-teal-dark">
                 Cetak / Simpan PDF
             </button>
         </div>
@@ -40,7 +40,7 @@
         <section class="mt-6 grid grid-cols-3 gap-4 text-center">
             <div class="rounded-lg border border-gray-200 p-3">
                 <p class="text-xs uppercase tracking-wide text-gray-500">Saldo Akhir</p>
-                <p class="mt-1 text-lg font-bold text-indigo-700">Rp {{ number_format($ringkasan['saldo'], 0, ',', '.') }}</p>
+                <p class="mt-1 text-lg font-bold text-sekolah-teal-dark">Rp {{ number_format($ringkasan['saldo'], 0, ',', '.') }}</p>
             </div>
             <div class="rounded-lg border border-gray-200 p-3">
                 <p class="text-xs uppercase tracking-wide text-gray-500">Total Pemasukan</p>

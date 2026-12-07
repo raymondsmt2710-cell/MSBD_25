@@ -49,6 +49,64 @@
     </div>
 </div>
 
+@if ($indikator['kas'] || $indikator['rapat'] || $indikator['notulen'])
+    <section>
+        <div class="wrap">
+            <div class="judul-bagian">
+                <div class="kicker">Jabatan Anda</div>
+                <h2>Ringkasan Tugas</h2>
+                <p>Artefak dari jabatan yang Anda pegang di kelas {{ $indikator['kas']['kelas'] ?? $kelas }}.</p>
+            </div>
+
+            <div class="statistik-grid">
+                @if ($indikator['kas'])
+                    <div class="stat-kartu" style="flex:1 1 240px;text-align:left">
+                        <div class="label">Kas Kelas</div>
+                        <div class="angka" style="font-size:20px">
+                            Rp {{ number_format($indikator['kas']['saldo'], 0, ',', '.') }}
+                        </div>
+                        <div class="kecil">
+                            @if ($indikator['kas']['terakhir'])
+                                Transaksi terakhir {{ $indikator['kas']['terakhir'] }}
+                            @else
+                                Belum ada transaksi
+                            @endif
+                        </div>
+                        <div class="form-aksi" style="margin-top:10px">
+                            <a class="btn garis" href="{{ route('kas.index') }}">Buka kas</a>
+                        </div>
+                    </div>
+                @endif
+
+                @if ($indikator['rapat'])
+                    <div class="stat-kartu" style="flex:1 1 240px;text-align:left">
+                        <div class="label">Rapat Terakhir</div>
+                        <div class="angka" style="font-size:16px">{{ $indikator['rapat']['judul'] }}</div>
+                        <div class="kecil">{{ $indikator['rapat']['tanggal'] }}</div>
+                        <div style="margin-top:6px">
+                            <span class="badge {{ $indikator['rapat']['warna'] }}">{{ $indikator['rapat']['status'] }}</span>
+                        </div>
+                        <div class="form-aksi" style="margin-top:10px">
+                            <a class="btn garis" href="{{ route('siswa.rapat.index') }}">Buka rapat</a>
+                        </div>
+                    </div>
+                @endif
+
+                @if ($indikator['notulen'])
+                    <div class="stat-kartu" style="flex:1 1 240px;text-align:left">
+                        <div class="label">Notulen Terakhir</div>
+                        <div class="angka" style="font-size:16px">{{ $indikator['notulen']['judul'] }}</div>
+                        <div class="kecil">Disahkan {{ $indikator['notulen']['disahkan'] }}</div>
+                        <div class="form-aksi" style="margin-top:10px">
+                            <a class="btn garis" href="{{ route('siswa.rapat.index') }}">Lihat notulen</a>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </section>
+@endif
+
 <section>
     <div class="wrap">
         <div class="judul-bagian">

@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Presensi;
+use App\Support\IndikatorSiswa;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class DashboardSiswaController extends Controller
 {
-
     private function idSiswa(): int
     {
         $siswa = Auth::user()->siswa;
@@ -23,7 +23,6 @@ class DashboardSiswaController extends Controller
         return (int) $siswa->id_siswa;
     }
 
-
     private function namaKelas(int $idSiswa): string
     {
         $baris = DB::table('v_roster_presensi_siswa')
@@ -32,7 +31,6 @@ class DashboardSiswaController extends Controller
 
         return $baris->nama_kelas ?? 'belum terdaftar';
     }
-
 
     private function ringkasan(int $idSiswa): array
     {
@@ -56,18 +54,16 @@ class DashboardSiswaController extends Controller
         $kelas = $this->namaKelas($idSiswa);
         $ringkasan = $this->ringkasan($idSiswa);
 
-
-
         $jadwalHariIni = $this->jadwalHariIni($idSiswa);
         $riwayatTerakhir = $this->riwayatTerakhir($idSiswa);
         $pemilihanAktif = $this->pemilihanAktif($idSiswa);
+        $indikator = app(IndikatorSiswa::class)->untuk(Auth::user());
 
         return view('siswa.beranda', compact(
             'siswa', 'kelas', 'ringkasan',
-            'jadwalHariIni', 'riwayatTerakhir', 'pemilihanAktif'
+            'jadwalHariIni', 'riwayatTerakhir', 'pemilihanAktif', 'indikator'
         ));
     }
-
 
     private function jadwalHariIni(int $idSiswa)
     {
@@ -80,7 +76,6 @@ class DashboardSiswaController extends Controller
             ->get();
     }
 
-
     private function riwayatTerakhir(int $idSiswa, int $batas = 5)
     {
         return DB::table('v_rekap_presensi_siswa')
@@ -90,7 +85,6 @@ class DashboardSiswaController extends Controller
             ->limit($batas)
             ->get();
     }
-
 
     private function pemilihanAktif(int $idSiswa): ?object
     {

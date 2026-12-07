@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Role;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
@@ -29,6 +31,18 @@ class AuthController extends Controller
             return redirect()->intended($this->beranda(Auth::user()->role));
         }
 
+        // Pembatasan is_active pada Auth::attempt membuat akun nonaktif gagal
+        // login dengan pesan yang sama seperti sandi salah. Akibatnya pengguna
+        // (dan panitia demo) mengira sandinya keliru padahal akunnya hanya
+        // dinonaktifkan. Periksa kasus itu secara terpisah agar pesannya jujur,
+        // tanpa membocorkan apakah sebuah username terdaftar atau tidak:
+        // pesan khusus ini hanya muncul bila sandi yang dikirim benar-benar cocok.
+        if ($this->akunNonaktif($kredensial)) {
+            return back()
+                ->withErrors(['username' => 'Akun Anda sudah dinonaktifkan. Hubungi administrator.'])
+                ->onlyInput('username');
+        }
+
         return back()->withErrors(['username' => 'Username atau password salah.'])->onlyInput('username');
     }
 
@@ -39,6 +53,20 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
+    }
+
+    /**
+     * Menentukan apakah kredensial cocok dengan akun yang dinonaktifkan.
+     *
+     * @param  array{username: string, password: string}  $kredensial
+     */
+    private function akunNonaktif(array $kredensial): bool
+    {
+        $user = User::where('username', $kredensial['username'])->first();
+
+        return $user !== null
+            && ! $user->is_active
+            && Hash::check($kredensial['password'], $user->password_hash);
     }
 
     private function beranda(Role|string $role): string

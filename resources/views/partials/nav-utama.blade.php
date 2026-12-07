@@ -8,6 +8,7 @@
         'siswa', 'bendahara_kas' => [
             ['label' => 'Beranda',   'route' => 'siswa.beranda',             'aktif' => 'siswa.beranda',            'ikon' => 'person-circle'],
             ['label' => 'Presensi',  'route' => 'siswa.presensi.index',      'aktif' => 'siswa.presensi.*',         'ikon' => 'calendar-week'],
+            ['label' => 'Rapat',     'route' => 'siswa.rapat.index',         'aktif' => 'siswa.rapat.*',            'ikon' => 'calendar-week'],
             ['label' => 'Perangkat', 'route' => 'siswa.perangkat',           'aktif' => 'siswa.perangkat',          'ikon' => 'people'],
             ['label' => 'Pemilihan', 'route' => 'siswa.pemilihan.index',     'aktif' => 'siswa.pemilihan.*',        'ikon' => 'check2-square'],
 
@@ -18,6 +19,7 @@
         'guru' => [
             ['label' => 'Beranda',   'route' => 'guru.beranda',              'aktif' => 'guru.beranda',             'ikon' => 'person-circle'],
             ['label' => 'Presensi',  'route' => 'guru.presensi.index',       'aktif' => 'guru.presensi.*',          'ikon' => 'calendar-week'],
+            ['label' => 'Rapat',     'route' => 'siswa.rapat.index',         'aktif' => 'siswa.rapat.*',            'ikon' => 'calendar-week'],
             ['label' => 'Perangkat', 'route' => 'perangkat.index',           'aktif' => 'perangkat.*',              'ikon' => 'people'],
             ['label' => 'Keuangan Kelas', 'route' => 'kas.index',            'aktif' => 'kas.*',                    'ikon' => 'cash-coin'],
             ['label' => 'Denah',     'route' => 'denah.index',               'aktif' => 'denah.*',                  'ikon' => 'grid-3x3'],

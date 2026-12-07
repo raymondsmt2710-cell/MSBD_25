@@ -5,7 +5,6 @@ namespace App\Providers;
 use App\Models\IuranKas;
 use App\Models\Kelas;
 use App\Models\Pemilihan;
-use App\Models\Rapat;
 use App\Models\User;
 use App\Policies\PemilihanPolicy;
 use App\Policies\PerangkatPolicy;
@@ -34,17 +33,16 @@ class AppServiceProvider extends ServiceProvider
             URL::forceRootUrl($appUrl);
         }
 
-        Gate::define('kas.lihat', fn (User $user, Kelas $kelas) => app(Akses::class)->bisaLihatKelas($user, $kelas));
+        Gate::define('kas.lihat', fn (User $user, Kelas $kelas) => app(Akses::class)->bisaLihatKas($user, $kelas));
         Gate::define('kas.kelola', fn (User $user, Kelas $kelas) => app(Akses::class)->bisaKelolaKas($user, $kelas));
+
+        // Denah memakai aturan kelas umum, bukan aturan kas: guru pengajar tetap
+        // boleh melihat denah kelas yang ia ajar meski bukan wali kelasnya.
+        Gate::define('denah.lihat', fn (User $user, Kelas $kelas) => app(Akses::class)->bisaLihatKelas($user, $kelas));
 
         Gate::define('iuran.lapor', fn (User $user, IuranKas $iuran) => app(Akses::class)->bisaLaporIuran($user, $iuran));
         Gate::define('denah.kelola-kursi', fn (User $user, Kelas $kelas) => app(Akses::class)->bisaKelolaKursi($user, $kelas));
         Gate::define('denah.kelola-ruangan', fn (User $user) => app(Akses::class)->bisaKelolaRuangan($user));
-
-        Gate::define('rapat.kelola', fn (User $user, Kelas $kelas) => app(Akses::class)->bisaKelolaRapat($user, $kelas));
-        Gate::define('rapat.notulen', fn (User $user, Kelas $kelas) => app(Akses::class)->bisaIsiNotulen($user, $kelas));
-        Gate::define('rapat.sahkan', fn (User $user, Rapat $rapat) => app(Akses::class)->bisaSahkanRapat($user, $rapat));
-        Gate::define('rapat.lihat', fn (User $user, Rapat $rapat) => app(Akses::class)->bisaLihatRapat($user, $rapat));
 
         Gate::policy(Pemilihan::class, PemilihanPolicy::class);
 

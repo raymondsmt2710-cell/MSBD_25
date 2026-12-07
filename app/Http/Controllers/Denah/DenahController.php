@@ -26,7 +26,7 @@ class DenahController extends Controller
         );
 
         abort_if(! $kelas, 403, 'Anda belum terhubung ke kelas aktif mana pun.');
-        Gate::authorize('kas.lihat', $kelas);
+        Gate::authorize('denah.lihat', $kelas);
 
         $bisaKelolaKursi = Gate::allows('denah.kelola-kursi', $kelas);
         $denah = $this->denah->denahAktif($kelas, $bisaKelolaKursi, $request->user()->id_user);

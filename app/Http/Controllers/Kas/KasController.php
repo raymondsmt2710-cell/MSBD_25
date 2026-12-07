@@ -42,7 +42,7 @@ class KasController extends Controller
 
     private function kelas(Request $request): Kelas
     {
-        $kelas = $this->akses->kelasTerpilih(
+        $kelas = $this->akses->kelasTerpilihKas(
             $request->user(),
             $request->integer('id_kelas') ?: null,
         );
@@ -92,7 +92,7 @@ class KasController extends Controller
                 'ruangan' => $kelas->ruangan,
             ],
             'idKelas' => $kelas->id_kelas,
-            'daftarKelas' => $this->akses->daftarKelas($user)
+            'daftarKelas' => $this->akses->daftarKelasKas($user)
                 ->map(fn (Kelas $item) => [
                     'id_kelas' => $item->id_kelas,
                     'nama_kelas' => $item->nama_kelas,

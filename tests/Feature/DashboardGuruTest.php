@@ -173,6 +173,29 @@ class DashboardGuruTest extends TestCase
         return sprintf('2026/%03d', self::$urut);
     }
 
+    /**
+     * Jadikan guru ini wali kelas dari sebuah kelas aktif, supaya ia berhak
+     * atas menu Keuangan Kelas (guru non-wali tidak mendapat menu tersebut).
+     */
+    private function jadikanWaliKelas(User $user): void
+    {
+        $idTahun = DB::table('tahun_ajaran')->insertGetId([
+            'nama' => $this->namaTahunAjaranUnik(),
+            'tanggal_mulai' => '2026-07-01',
+            'tanggal_selesai' => '2027-06-30',
+            'is_aktif' => true,
+        ]);
+
+        $idGuru = (int) DB::table('guru')->where('id_user', $user->id_user)->value('id_guru');
+
+        DB::table('kelas')->insert([
+            'id_tahun_ajaran' => $idTahun,
+            'nama_kelas' => 'WALI '.self::$urut,
+            'tingkat' => 10,
+            'id_wali_kelas' => $idGuru,
+        ]);
+    }
+
     private function hariUntukJadwal(): string
     {
         $hariIni = $this->hariIniEnum();
@@ -300,6 +323,7 @@ class DashboardGuruTest extends TestCase
     {
 
         $user = $this->buatGuru();
+        $this->jadikanWaliKelas($user);
 
         $html = $this->actingAs($user)
             ->get(route('guru.beranda'))
@@ -326,6 +350,24 @@ class DashboardGuruTest extends TestCase
             substr_count($panel, 'class="drawer-item"'),
             'Jumlah kartu drawer guru harus sama dengan jumlah tujuan nav desktop.'
         );
+    }
+
+    public function test_drawer_guru_non_wali_tidak_memuat_kas(): void
+    {
+
+        $user = $this->buatGuru();
+
+        $html = $this->actingAs($user)
+            ->get(route('guru.beranda'))
+            ->assertOk()
+            ->getContent();
+
+        $panel = $this->panelDrawer($html);
+        $this->assertNotSame('', $panel, 'Panel drawer guru tidak ditemukan.');
+
+        // Guru yang bukan wali kelas manapun tidak boleh melihat jalan ke kas.
+        $this->assertStringNotContainsString(route('kas.index'), $panel);
+        $this->assertStringNotContainsString('Kas Kelas', $panel);
     }
 
     public function test_drawer_guru_tanpa_baris_keterangan(): void

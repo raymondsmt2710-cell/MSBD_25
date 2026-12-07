@@ -5,7 +5,6 @@ namespace App\Providers;
 use App\Models\IuranKas;
 use App\Models\Kelas;
 use App\Models\Pemilihan;
-use App\Models\Rapat;
 use App\Models\User;
 use App\Policies\PemilihanPolicy;
 use App\Policies\PerangkatPolicy;
@@ -40,11 +39,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('iuran.lapor', fn (User $user, IuranKas $iuran) => app(Akses::class)->bisaLaporIuran($user, $iuran));
         Gate::define('denah.kelola-kursi', fn (User $user, Kelas $kelas) => app(Akses::class)->bisaKelolaKursi($user, $kelas));
         Gate::define('denah.kelola-ruangan', fn (User $user) => app(Akses::class)->bisaKelolaRuangan($user));
-
-        Gate::define('rapat.kelola', fn (User $user, Kelas $kelas) => app(Akses::class)->bisaKelolaRapat($user, $kelas));
-        Gate::define('rapat.notulen', fn (User $user, Kelas $kelas) => app(Akses::class)->bisaIsiNotulen($user, $kelas));
-        Gate::define('rapat.sahkan', fn (User $user, Rapat $rapat) => app(Akses::class)->bisaSahkanRapat($user, $rapat));
-        Gate::define('rapat.lihat', fn (User $user, Rapat $rapat) => app(Akses::class)->bisaLihatRapat($user, $rapat));
 
         Gate::policy(Pemilihan::class, PemilihanPolicy::class);
 

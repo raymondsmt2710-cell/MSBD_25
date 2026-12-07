@@ -1,7 +1,5 @@
 <?php
 
-use App\Enums\JenisRapat;
-use App\Enums\StatusRapat;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -15,8 +13,8 @@ return new class extends Migration
             $table->unsignedInteger('id_kelas');
             $table->string('judul', 150);
             $table->date('tanggal');
-            $table->enum('jenis', JenisRapat::values());
-            $table->enum('status', StatusRapat::values())->default(StatusRapat::Draft->value);
+            $table->enum('jenis', ['kelas', 'pengurus']);
+            $table->enum('status', ['draft', 'terbuka', 'ditutup', 'disahkan'])->default('draft');
             $table->text('notulen')->nullable();
             $table->unsignedInteger('dibuat_oleh');
             $table->unsignedInteger('disahkan_oleh')->nullable();

@@ -6,7 +6,6 @@ use App\Enums\Role;
 use App\Models\IuranKas;
 use App\Models\Jabatan;
 use App\Models\Kelas;
-use App\Models\Rapat;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -222,41 +221,6 @@ final class Akses
         $guru = $user->guru;
 
         return $guru !== null && (int) $kelas->id_wali_kelas === (int) $guru->id_guru;
-    }
-
-    public function bisaKelolaRapat(User $user, Kelas $kelas): bool
-    {
-        return $user->role === Role::Admin
-            || $this->waliKelasDari($user, $kelas)
-            || $this->isKetuaKelas($user, $kelas)
-            || $this->isSekretarisKelas($user, $kelas);
-    }
-
-    public function bisaIsiNotulen(User $user, Kelas $kelas): bool
-    {
-        return $user->role === Role::Admin
-            || $this->waliKelasDari($user, $kelas)
-            || $this->isSekretarisKelas($user, $kelas);
-    }
-
-    public function bisaSahkanRapat(User $user, Rapat $rapat): bool
-    {
-        if (! $rapat->kelas) {
-            return false;
-        }
-
-        return $user->role === Role::Admin
-            || $this->waliKelasDari($user, $rapat->kelas)
-            || $this->isKetuaKelas($user, $rapat->kelas);
-    }
-
-    public function bisaLihatRapat(User $user, Rapat $rapat): bool
-    {
-        if (! $rapat->kelas) {
-            return false;
-        }
-
-        return $this->bisaLihatKelas($user, $rapat->kelas);
     }
 
     public function bisaLihatKelas(User $user, Kelas $kelas): bool

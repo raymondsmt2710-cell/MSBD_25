@@ -19,7 +19,6 @@ use App\Http\Controllers\PerangkatController;
 use App\Http\Controllers\PortalOrangTuaController;
 use App\Http\Controllers\PresensiGuruController;
 use App\Http\Controllers\PresensiSiswaController;
-use App\Http\Controllers\RapatController;
 use App\Http\Controllers\SiswaPemilihanController;
 use App\Support\PolaRute;
 use Illuminate\Support\Facades\Route;
@@ -166,18 +165,5 @@ Route::middleware('auth')->prefix('denah')->name('denah.')->group(function () {
     Route::delete('/ruangan/{ruangan}', [RuanganSekolahController::class, 'destroy'])->name('ruangan.destroy');
     Route::patch('/ruangan/{ruangan}/status', [RuanganSekolahController::class, 'status'])->name('ruangan.status');
 });
-
-Route::middleware(['auth', 'role:siswa,bendahara_kas,guru,admin'])
-    ->prefix('siswa/rapat')->name('siswa.rapat.')
-    ->group(function () {
-        Route::get('/', [RapatController::class, 'index'])->name('index');
-        Route::get('/{rapat}', [RapatController::class, 'show'])->name('show');
-        Route::post('/', [RapatController::class, 'store'])->name('store');
-        Route::patch('/{rapat}/buka', [RapatController::class, 'buka'])->name('buka');
-        Route::patch('/{rapat}/presensi', [RapatController::class, 'presensi'])->name('presensi');
-        Route::patch('/{rapat}/notulen', [RapatController::class, 'notulen'])->name('notulen');
-        Route::patch('/{rapat}/tutup', [RapatController::class, 'tutup'])->name('tutup');
-        Route::patch('/{rapat}/sahkan', [RapatController::class, 'sahkan'])->name('sahkan');
-    });
 
 require __DIR__.'/admin.php';

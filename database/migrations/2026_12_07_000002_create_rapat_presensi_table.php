@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\StatusPresensiRapat;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -13,7 +12,7 @@ return new class extends Migration
             $table->increments('id_presensi');
             $table->unsignedInteger('id_rapat');
             $table->unsignedInteger('id_siswa');
-            $table->enum('status', StatusPresensiRapat::values());
+            $table->enum('status', ['hadir', 'izin', 'sakit', 'alpa']);
             $table->text('keterangan')->nullable();
             $table->unsignedInteger('dicatat_oleh');
             $table->timestamps();

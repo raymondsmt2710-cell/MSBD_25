@@ -5,13 +5,13 @@ namespace Tests\Feature;
 use App\Http\Middleware\DBDynamicConnection;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class DashboardGuruTest extends TestCase
 {
     use RefreshDatabase;
-
 
     private static int $urut = 0;
 
@@ -20,7 +20,6 @@ class DashboardGuruTest extends TestCase
         parent::setUp();
         $this->withoutMiddleware(DBDynamicConnection::class);
     }
-
 
     private function buatGuru(string $nama = 'Guru Uji', string $nip = '1987001'): User
     {
@@ -118,7 +117,6 @@ class DashboardGuruTest extends TestCase
     public function test_dashboard_guru_tidak_lagi_memuat_data_diri(): void
     {
 
-
         $user = $this->buatGuru('Ibu Uji', '1987002');
 
         $this->actingAs($user)
@@ -155,7 +153,6 @@ class DashboardGuruTest extends TestCase
     public function test_dashboard_guru_hanya_menampilkan_ikon_yang_benar_benar_ada(): void
     {
 
-
         $user = $this->buatGuru();
         $this->jadikanPanitia($user);
 
@@ -169,14 +166,12 @@ class DashboardGuruTest extends TestCase
             ->assertDontSee(route('siswa.beranda'), false);
     }
 
-
     private function namaTahunAjaranUnik(): string
     {
         self::$urut++;
 
         return sprintf('2026/%03d', self::$urut);
     }
-
 
     private function hariUntukJadwal(): string
     {
@@ -186,7 +181,6 @@ class DashboardGuruTest extends TestCase
             ? $hariIni
             : 'senin';
     }
-
 
     private function buatSiswa(string $username, string $nis): int
     {
@@ -206,7 +200,6 @@ class DashboardGuruTest extends TestCase
             'status' => 'aktif',
         ]);
     }
-
 
     private function jadikanPanitia(
         User $user,
@@ -231,8 +224,8 @@ class DashboardGuruTest extends TestCase
             'id_tahun_ajaran' => $idTa,
             'dibuat_oleh' => $user->id_user,
             'status' => $status,
-            'waktu_mulai' => \Illuminate\Support\Carbon::now()->subHour(),
-            'waktu_selesai' => \Illuminate\Support\Carbon::now()->addHour(),
+            'waktu_mulai' => Carbon::now()->subHour(),
+            'waktu_selesai' => Carbon::now()->addHour(),
         ]);
 
         DB::table('panitia_pemilihan')->insert([
@@ -258,7 +251,6 @@ class DashboardGuruTest extends TestCase
     public function test_guru_panitia_pun_tidak_ditawari_tautan_pemilihan(): void
     {
 
-
         $user = $this->buatGuru();
         $this->jadikanPanitia($user, 'Pemilihan Milik Saya');
 
@@ -272,7 +264,6 @@ class DashboardGuruTest extends TestCase
 
     public function test_footer_guru_tidak_menyebut_pemilihan(): void
     {
-
 
         $user = $this->buatGuru();
 
@@ -289,7 +280,6 @@ class DashboardGuruTest extends TestCase
 
     public function test_guru_punya_hamburger_dengan_kartu_presensi(): void
     {
-
 
         $user = $this->buatGuru();
 
@@ -309,8 +299,6 @@ class DashboardGuruTest extends TestCase
     public function test_drawer_guru_memuat_seluruh_tujuan_nav_desktop(): void
     {
 
-
-
         $user = $this->buatGuru();
 
         $html = $this->actingAs($user)
@@ -322,10 +310,10 @@ class DashboardGuruTest extends TestCase
         $this->assertNotSame('', $panel, 'Panel drawer guru tidak ditemukan.');
 
         $tujuan = [
-            'Presensi'  => route('guru.presensi.index'),
+            'Presensi' => route('guru.presensi.index'),
             'Perangkat' => route('perangkat.index'),
             'Kas Kelas' => route('kas.index'),
-            'Denah'     => route('denah.index'),
+            'Denah' => route('denah.index'),
         ];
 
         foreach ($tujuan as $label => $url) {
@@ -364,8 +352,6 @@ class DashboardGuruTest extends TestCase
             ->assertSee(route('akun.profil'), false)
             ->getContent();
 
-
-
         $this->assertMatchesRegularExpression(
             '/<div class="nav-aksi">[\s\S]{0,600}?class="nav-profil-dalam"/',
             $html,
@@ -388,7 +374,6 @@ class DashboardGuruTest extends TestCase
         $this->assertStringNotContainsString('Pemilihan', $panel);
     }
 
-
     private function panelDrawer(string $html): string
     {
         $mulai = strpos($html, '<div class="drawer-panel">');
@@ -401,7 +386,6 @@ class DashboardGuruTest extends TestCase
 
         return $akhir === false ? '' : substr($html, $mulai, $akhir - $mulai);
     }
-
 
     private function buatJadwal(int $idGuru, string $hari, string $jamMulai = '07:30:00'): int
     {
@@ -435,10 +419,9 @@ class DashboardGuruTest extends TestCase
         ]);
     }
 
-
     private function hariIniEnum(): string
     {
-        return strtolower(\Illuminate\Support\Carbon::now()->locale('id')->isoFormat('dddd'));
+        return strtolower(Carbon::now()->locale('id')->isoFormat('dddd'));
     }
 
     private function idGuruDari(User $user): int
@@ -475,8 +458,6 @@ class DashboardGuruTest extends TestCase
 
         $idJadwal = $this->buatJadwal($this->idGuruDari($user), $hariLain);
 
-
-
         $this->actingAs($user)
             ->get(route('guru.beranda'))
             ->assertOk()
@@ -499,9 +480,9 @@ class DashboardGuruTest extends TestCase
 
         $idSesi = DB::table('sesi_presensi')->insertGetId([
             'id_jadwal' => $idJadwal,
-            'tanggal' => \Illuminate\Support\Carbon::now()->toDateString(),
+            'tanggal' => Carbon::now()->toDateString(),
             'dibuka_oleh' => $idGuru,
-            'dibuka_pada' => \Illuminate\Support\Carbon::now(),
+            'dibuka_pada' => Carbon::now(),
             'status' => 'dibuka',
         ]);
 
@@ -546,9 +527,9 @@ class DashboardGuruTest extends TestCase
 
         $idSesi = DB::table('sesi_presensi')->insertGetId([
             'id_jadwal' => $idJadwal,
-            'tanggal' => \Illuminate\Support\Carbon::now()->toDateString(),
+            'tanggal' => Carbon::now()->toDateString(),
             'dibuka_oleh' => $idGuru,
-            'dibuka_pada' => \Illuminate\Support\Carbon::now(),
+            'dibuka_pada' => Carbon::now(),
             'status' => 'ditutup',
         ]);
 
@@ -607,8 +588,6 @@ class DashboardGuruTest extends TestCase
     public function test_guru_yang_sudah_login_diarahkan_dari_beranda_ke_dashboard(): void
     {
 
-
-
         $user = $this->buatGuru();
 
         $this->actingAs($user)
@@ -619,21 +598,19 @@ class DashboardGuruTest extends TestCase
     public function test_kehadiran_pekan_ini_mengabaikan_sesi_yang_masih_dibuka(): void
     {
 
-
         $user = $this->buatGuru();
         $idGuru = $this->idGuruDari($user);
         $idJadwal = $this->buatJadwal($idGuru, $this->hariUntukJadwal());
 
         $idSesiDibuka = DB::table('sesi_presensi')->insertGetId([
             'id_jadwal' => $idJadwal,
-            'tanggal' => \Illuminate\Support\Carbon::now()->toDateString(),
+            'tanggal' => Carbon::now()->toDateString(),
             'dibuka_oleh' => $idGuru,
-            'dibuka_pada' => \Illuminate\Support\Carbon::now(),
+            'dibuka_pada' => Carbon::now(),
             'status' => 'dibuka',
         ]);
 
         $idSiswa = $this->buatSiswa('siswa_buka', '20260101');
-
 
         DB::table('presensi')->insert([
             'id_sesi' => $idSesiDibuka,
@@ -651,10 +628,8 @@ class DashboardGuruTest extends TestCase
     public function test_jadwal_dari_tahun_ajaran_lama_tidak_tampil(): void
     {
 
-
         $user = $this->buatGuru();
         $idGuru = $this->idGuruDari($user);
-
 
         $idTaLama = DB::table('tahun_ajaran')->insertGetId([
             'nama' => $this->namaTahunAjaranUnik(),
@@ -685,9 +660,7 @@ class DashboardGuruTest extends TestCase
             'jam_selesai' => '11:30:00',
         ]);
 
-
         $this->buatJadwal($idGuru, $this->hariUntukJadwal());
-
 
         $this->actingAs($user)
             ->get(route('guru.beranda'))
@@ -700,21 +673,23 @@ class DashboardGuruTest extends TestCase
     public function test_kehadiran_yang_dihitung_adalah_kehadiran_siswa_bukan_guru(): void
     {
 
+        $hariIni = $this->hariIniEnum();
 
-
+        if (! in_array($hariIni, ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'], true)) {
+            $this->markTestSkipped('Hari ini Minggu: ENUM jadwal_pelajaran.hari tidak memuat minggu.');
+        }
 
         $user = $this->buatGuru();
         $idGuru = $this->idGuruDari($user);
-        $idJadwal = $this->buatJadwal($idGuru, $this->hariUntukJadwal());
+        $idJadwal = $this->buatJadwal($idGuru, $hariIni);
 
         $idSesi = DB::table('sesi_presensi')->insertGetId([
             'id_jadwal' => $idJadwal,
-            'tanggal' => \Illuminate\Support\Carbon::now()->toDateString(),
+            'tanggal' => Carbon::now()->toDateString(),
             'dibuka_oleh' => $idGuru,
-            'dibuka_pada' => \Illuminate\Support\Carbon::now(),
+            'dibuka_pada' => Carbon::now(),
             'status' => 'ditutup',
         ]);
-
 
         $idSiswaHadir = $this->buatSiswa('siswa_hadir', '20260201');
         $idSiswaAlpa = $this->buatSiswa('siswa_alpa', '20260202');
@@ -731,18 +706,23 @@ class DashboardGuruTest extends TestCase
 
         $this->assertStringContainsString('50.00%', $html);
 
+        // `guru.id_guru` dan `siswa.id_siswa` adalah dua deret auto-increment
+        // terpisah sehingga angkanya bisa kebetulan sama. Periksa isi presensi
+        // sesi ini secara eksplisit, bukan dengan membandingkan id guru.
+        $idSiswaPresensi = DB::table('presensi')
+            ->where('id_sesi', $idSesi)
+            ->pluck('id_siswa')
+            ->all();
 
-        $this->assertSame(2, DB::table('presensi')->where('id_sesi', $idSesi)->count());
-        $this->assertSame(
-            0,
-            DB::table('presensi')->where('id_siswa', $idGuru)->count(),
-            'Tidak boleh ada baris presensi yang memperlakukan guru sebagai yang diabsen.'
+        $this->assertEqualsCanonicalizing(
+            [$idSiswaHadir, $idSiswaAlpa],
+            $idSiswaPresensi,
+            'Presensi sesi ini hanya boleh berisi siswa yang diabsen, bukan guru.'
         );
     }
 
     public function test_sesi_terbuka_yang_tertinggal_tampil_dan_bisa_ditutup(): void
     {
-
 
         $user = $this->buatGuru();
         $idGuru = $this->idGuruDari($user);
@@ -750,9 +730,9 @@ class DashboardGuruTest extends TestCase
 
         $idSesiKemarin = DB::table('sesi_presensi')->insertGetId([
             'id_jadwal' => $idJadwal,
-            'tanggal' => \Illuminate\Support\Carbon::now()->subDay()->toDateString(),
+            'tanggal' => Carbon::now()->subDay()->toDateString(),
             'dibuka_oleh' => $idGuru,
-            'dibuka_pada' => \Illuminate\Support\Carbon::now()->subDay(),
+            'dibuka_pada' => Carbon::now()->subDay(),
             'status' => 'dibuka',
         ]);
 
@@ -767,7 +747,6 @@ class DashboardGuruTest extends TestCase
     public function test_sesi_terbuka_hari_ini_tidak_dirender_dua_kali(): void
     {
 
-
         $user = $this->buatGuru();
         $idGuru = $this->idGuruDari($user);
         $hariIni = $this->hariIniEnum();
@@ -780,9 +759,9 @@ class DashboardGuruTest extends TestCase
 
         $idSesi = DB::table('sesi_presensi')->insertGetId([
             'id_jadwal' => $idJadwal,
-            'tanggal' => \Illuminate\Support\Carbon::now()->toDateString(),
+            'tanggal' => Carbon::now()->toDateString(),
             'dibuka_oleh' => $idGuru,
-            'dibuka_pada' => \Illuminate\Support\Carbon::now(),
+            'dibuka_pada' => Carbon::now(),
             'status' => 'dibuka',
         ]);
 
@@ -793,7 +772,6 @@ class DashboardGuruTest extends TestCase
 
         $this->assertStringNotContainsString('Sesi Masih Terbuka', $html);
 
-
         $this->assertSame(
             1,
             substr_count($html, route('guru.presensi.tutup', $idSesi))
@@ -802,7 +780,6 @@ class DashboardGuruTest extends TestCase
 
     public function test_tanpa_tahun_ajaran_aktif_jadwal_tetap_tampil(): void
     {
-
 
         $user = $this->buatGuru();
         $idGuru = $this->idGuruDari($user);

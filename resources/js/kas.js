@@ -8,6 +8,7 @@ export default function kasPage(initial) {
         anggota: initial.anggota,
         idKelas: initial.idKelas,
         bisaKelola: initial.bisaKelola,
+        bisaLaporAnak: initial.bisaLaporAnak ?? {},
         kategori: initial.kategori,
         tahun: initial.tahun,
 

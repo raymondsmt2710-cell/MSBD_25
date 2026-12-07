@@ -40,6 +40,10 @@
                 </div>
             </div>
 
+            <div x-show="!bisaKelola" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                Anda dapat melihat data keuangan kelas ini, tetapi hanya bendahara kelas yang dapat mencatat atau mengubahnya.
+            </div>
+
             <div class="grid gap-4 sm:grid-cols-3">
                 <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
                     <div class="flex items-center justify-between">

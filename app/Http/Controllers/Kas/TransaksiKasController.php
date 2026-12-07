@@ -12,6 +12,7 @@ use App\Models\TransaksiKas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class TransaksiKasController extends Controller
 {
@@ -23,12 +24,22 @@ class TransaksiKasController extends Controller
         $data = $request->validated();
         $data['dicatat_oleh'] = $request->user()->id_user;
 
+        $buktiBaru = null;
         if ($request->hasFile('bukti')) {
-            $data['bukti_url'] = $request->file('bukti')->store('kas/bukti', 'public');
+            $buktiBaru = $request->file('bukti')->store('kas/bukti', 'public');
+            $data['bukti_url'] = $buktiBaru;
         }
         unset($data['bukti']);
 
-        $transaksi = DB::transaction(fn () => TransaksiKas::create($data));
+        try {
+            $transaksi = DB::transaction(fn () => TransaksiKas::create($data));
+        } catch (\Throwable $e) {
+            if ($buktiBaru !== null) {
+                Storage::disk('public')->delete($buktiBaru);
+            }
+
+            throw $e;
+        }
 
         return response()->json([
             'message' => 'Transaksi berhasil dicatat.',
@@ -48,12 +59,28 @@ class TransaksiKasController extends Controller
         );
 
         $data = $request->validated();
+        $buktiLama = $transaksi->bukti_url;
+        $buktiBaru = null;
+
         if ($request->hasFile('bukti')) {
-            $data['bukti_url'] = $request->file('bukti')->store('kas/bukti', 'public');
+            $buktiBaru = $request->file('bukti')->store('kas/bukti', 'public');
+            $data['bukti_url'] = $buktiBaru;
         }
         unset($data['bukti'], $data['id_kelas']);
 
-        $transaksi->update($data);
+        try {
+            DB::transaction(fn () => $transaksi->update($data));
+        } catch (\Throwable $e) {
+            if ($buktiBaru !== null) {
+                Storage::disk('public')->delete($buktiBaru);
+            }
+
+            throw $e;
+        }
+
+        if ($buktiBaru !== null && $buktiLama && ! str_starts_with($buktiLama, 'http')) {
+            Storage::disk('public')->delete($buktiLama);
+        }
 
         return response()->json([
             'message' => 'Transaksi diperbarui.',

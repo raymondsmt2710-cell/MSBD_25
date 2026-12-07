@@ -89,6 +89,23 @@ class KelolaPerangkatController extends Controller
         $pengurus = array_filter($data['pengurus'] ?? [], fn ($v) => $v !== null && $v !== '');
 
 
+        $idJabatanKelas = DB::table('jabatan')->where('lingkup', 'kelas')
+            ->pluck('id_jabatan')->map(fn ($v) => (int) $v)->all();
+
+        $jabatanTidakValid = array_diff(array_map('intval', array_keys($pengurus)), $idJabatanKelas);
+        if ($jabatanTidakValid !== []) {
+            return back()->withInput()->with('error', 'Ada jabatan yang bukan jabatan kelas.');
+        }
+
+        $anggotaKelas = DB::table('anggota_kelas')->where('id_kelas', $id)
+            ->whereIn('id_siswa', array_map('intval', array_values($pengurus)))
+            ->pluck('id_siswa')->map(fn ($v) => (int) $v)->all();
+
+        $bukanAnggota = array_diff(array_map('intval', array_values($pengurus)), $anggotaKelas);
+        if ($bukanAnggota !== []) {
+            return back()->withInput()->with('error', 'Ada siswa yang bukan anggota kelas ini.');
+        }
+
         $duplikat = array_diff_assoc($pengurus, array_unique($pengurus));
         if ($duplikat !== []) {
             return back()->withInput()->with('error',
@@ -179,6 +196,14 @@ class KelolaPerangkatController extends Controller
 
         $idTahun = (int) $data['id_tahun_ajaran'];
         $pengurus = array_filter($data['pengurus'] ?? [], fn ($v) => $v !== null && $v !== '');
+
+        $idJabatanOrganisasi = DB::table('jabatan')->where('lingkup', 'organisasi')
+            ->pluck('id_jabatan')->map(fn ($v) => (int) $v)->all();
+
+        $jabatanTidakValid = array_diff(array_map('intval', array_keys($pengurus)), $idJabatanOrganisasi);
+        if ($jabatanTidakValid !== []) {
+            return back()->withInput()->with('error', 'Ada jabatan yang bukan jabatan organisasi.');
+        }
 
         $duplikat = array_diff_assoc($pengurus, array_unique($pengurus));
         if ($duplikat !== []) {

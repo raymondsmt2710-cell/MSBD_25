@@ -21,7 +21,7 @@
     @else
         <table>
             <thead>
-            <tr><th style="width:60px">No</th><th>Jabatan</th><th>Nama</th><th>NIS</th></tr>
+            <tr><th style="width:60px">No</th><th>Jabatan</th><th>Fungsi</th><th>Nama</th><th>NIS</th></tr>
             </thead>
             <tbody>
             @foreach ($jabatan as $i => $j)
@@ -30,6 +30,7 @@
                     <tr>
                         <td class="kecil">{{ $i + 1 }}</td>
                         <td><strong>{{ $j->nama_jabatan }}</strong></td>
+                        <td class="kecil" style="min-width:240px">{{ $j->fungsi ?: '—' }}</td>
                         <td class="kecil" colspan="2"><em>belum diisi</em></td>
                     </tr>
                 @else
@@ -37,6 +38,7 @@
                         <tr>
                             <td class="kecil">{{ $i + 1 }}</td>
                             <td><strong>{{ $j->nama_jabatan }}</strong></td>
+                            <td class="kecil" style="min-width:240px">{{ $j->fungsi ?: '—' }}</td>
                             <td>{{ $p->nama_siswa }}</td>
                             <td class="kecil">{{ $p->nis }}</td>
                         </tr>

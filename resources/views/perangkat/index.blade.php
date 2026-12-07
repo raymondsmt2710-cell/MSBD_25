@@ -57,4 +57,30 @@
         </div>
     @endif
 </div>
+
+<div class="kartu">
+    <h2>Fungsi Jabatan</h2>
+    <p class="kecil" style="margin:0 0 12px">Tugas dan tanggung jawab setiap jabatan pada pengurus kelas dan organisasi.</p>
+
+    @if ($fungsiJabatan->isEmpty())
+        <div class="kosong">Belum ada data jabatan.</div>
+    @else
+        <table>
+            <thead>
+            <tr><th>Lingkup</th><th>Jabatan</th><th>Kode</th><th>Fungsi</th><th>Kuota</th></tr>
+            </thead>
+            <tbody>
+            @foreach ($fungsiJabatan as $f)
+                <tr>
+                    <td><span class="badge {{ $f->lingkup === 'kelas' ? 'biru' : 'kuning' }}">{{ $f->lingkup }}</span></td>
+                    <td><strong>{{ $f->nama_jabatan }}</strong></td>
+                    <td class="kecil"><code>{{ $f->kode ?? '—' }}</code></td>
+                    <td style="min-width:260px">{{ $f->fungsi ?: '—' }}</td>
+                    <td>{{ $f->kuota }}</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    @endif
+</div>
 @endsection

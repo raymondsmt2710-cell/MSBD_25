@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\TahunAjaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class PerangkatController extends Controller
 {
-
     public function index()
     {
         $this->authorize('perangkat.lihat');
@@ -36,9 +34,15 @@ class PerangkatController extends Controller
             )
             ->get();
 
-        return view('perangkat.index', compact('kelas', 'organisasi'));
-    }
+        $fungsiJabatan = DB::table('jabatan')
+            ->select('lingkup', 'nama_jabatan', 'kode', 'fungsi', 'kuota')
+            ->orderBy('lingkup')
+            ->orderBy('urutan')
+            ->orderBy('nama_jabatan')
+            ->get();
 
+        return view('perangkat.index', compact('kelas', 'organisasi', 'fungsiJabatan'));
+    }
 
     public function kelas(int $id)
     {
@@ -50,7 +54,6 @@ class PerangkatController extends Controller
             ->where('k.id_kelas', $id)
             ->select('k.*', 'g.nama_guru as wali_kelas', 't.nama as tahun_ajaran')
             ->first() ?? abort(404);
-
 
         $jabatan = DB::table('jabatan')
             ->where('lingkup', 'kelas')
@@ -68,7 +71,6 @@ class PerangkatController extends Controller
         return view('perangkat.kelas', compact('kelas', 'jabatan', 'pengurus', 'jumlahAnggota'));
     }
 
-
     public function organisasi(Request $request, int $id)
     {
         $this->authorize('perangkat.lihat');
@@ -78,7 +80,6 @@ class PerangkatController extends Controller
             ->where('o.id_organisasi', $id)
             ->select('o.*', 'g.nama_guru as pembina')
             ->first() ?? abort(404);
-
 
         $daftarTahun = DB::table('tahun_ajaran')
             ->orderByDesc('nama')

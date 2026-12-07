@@ -96,13 +96,13 @@ class RapatController extends Controller
         abort_unless(
             in_array($rapat->status, [StatusRapat::Terbuka, StatusRapat::Ditutup], true),
             422,
-            'Presensi hanya dapat diubah saat rapat terbuka.'
+            'Presensi hanya dapat diubah saat rapat terbuka atau ditutup.'
         );
 
         $data = $request->validate([
             'presensi' => ['array'],
             'presensi.*.id_siswa' => ['required', 'integer', 'exists:siswa,id_siswa'],
-            'presensi.*.status' => ['required', Rule::in(StatusPresensiRapat::values())],
+            'presensi.*.status' => ['nullable', Rule::in(StatusPresensiRapat::values())],
             'presensi.*.keterangan' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -114,6 +114,14 @@ class RapatController extends Controller
 
         DB::transaction(function () use ($data, $rapat, $request) {
             foreach ($data['presensi'] ?? [] as $baris) {
+                // Status kosong berarti "belum dicatat": hapus baris lama agar
+                // menyimpan form tanpa memilih status tidak menandai hadir semua.
+                if (blank($baris['status'] ?? null)) {
+                    $rapat->presensi()->where('id_siswa', $baris['id_siswa'])->delete();
+
+                    continue;
+                }
+
                 $rapat->presensi()->updateOrCreate(
                     ['id_siswa' => $baris['id_siswa']],
                     [

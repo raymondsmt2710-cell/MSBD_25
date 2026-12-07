@@ -106,6 +106,10 @@
         .badge.izin,.badge.sakit{background:#fef9c3;color:#854d0e}
         .badge.alpa{background:#fee2e2;color:#991b1b}
         .badge.belum{background:#e5e7eb;color:#374151}
+        .badge.draft{background:#e5e7eb;color:#374151}
+        .badge.terbuka{background:#fef9c3;color:#854d0e}
+        .badge.ditutup{background:#dbeafe;color:#1e40af}
+        .badge.disahkan{background:#dcfce7;color:#166534}
         .kecil{font-size:11px;color:#9ca3af}
 
 

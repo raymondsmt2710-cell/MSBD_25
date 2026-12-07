@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\Role;
+use App\Enums\StatusPresensiRapat;
 use App\Enums\StatusRapat;
 use App\Models\Rapat;
 use App\Models\RapatPresensi;
@@ -254,6 +255,68 @@ class RapatTest extends TestCase
         $this->actingAs($this->sekolah['ketua'])
             ->patch(route('siswa.rapat.buka', $rapat))
             ->assertForbidden();
+    }
+
+    public function test_simpan_presensi_tanpa_status_tidak_menandai_hadir_semua(): void
+    {
+        $rapat = $this->rapatDraft();
+        $rapat->update(['status' => StatusRapat::Terbuka]);
+
+        $siswaIzin = $this->sekolah['siswa'][0];
+        $siswaBelum = $this->sekolah['siswa'][1];
+
+        $this->actingAs($this->sekolah['sekretaris'])
+            ->patch(route('siswa.rapat.presensi', $rapat), ['presensi' => [
+                ['id_siswa' => $siswaIzin->id_siswa, 'status' => 'izin'],
+                ['id_siswa' => $siswaBelum->id_siswa, 'status' => ''],
+            ]])
+            ->assertRedirect();
+
+        $tersimpan = $rapat->fresh()->presensi;
+
+        $this->assertCount(1, $tersimpan);
+        $this->assertSame($siswaIzin->id_siswa, $tersimpan->first()->id_siswa);
+        $this->assertSame(StatusPresensiRapat::Izin, $tersimpan->first()->status);
+    }
+
+    public function test_memilih_belum_dicatat_menghapus_baris_presensi_lama(): void
+    {
+        $rapat = $this->rapatDraft();
+        $rapat->update(['status' => StatusRapat::Terbuka]);
+
+        $siswa = $this->sekolah['siswa'][0];
+        RapatPresensi::create([
+            'id_rapat' => $rapat->id_rapat,
+            'id_siswa' => $siswa->id_siswa,
+            'status' => 'hadir',
+            'dicatat_oleh' => $this->sekolah['sekretaris']->id_user,
+        ]);
+
+        $this->actingAs($this->sekolah['sekretaris'])
+            ->patch(route('siswa.rapat.presensi', $rapat), ['presensi' => [
+                ['id_siswa' => $siswa->id_siswa, 'status' => ''],
+            ]])
+            ->assertRedirect();
+
+        $this->assertCount(0, $rapat->fresh()->presensi);
+    }
+
+    public function test_badge_status_rapat_memiliki_gaya_warna(): void
+    {
+        $rapat = $this->rapatDraft();
+
+        $html = $this->actingAs($this->sekolah['sekretaris'])
+            ->get(route('siswa.rapat.show', $rapat))
+            ->assertOk()
+            ->getContent();
+
+        foreach (['draft', 'terbuka', 'ditutup', 'disahkan'] as $status) {
+            $this->assertStringContainsString(
+                '.badge.'.$status,
+                $html,
+                "Gaya badge status rapat '{$status}' belum didefinisikan."
+            );
+        }
     }
 
     private function rapatDraft(): Rapat

@@ -170,6 +170,7 @@
                                 <div class="aksi-tombol">
                                     <input type="hidden" name="presensi[{{ $i }}][id_siswa]" value="{{ $anggota->id_siswa }}">
                                     <select class="form-input" name="presensi[{{ $i }}][status]" style="width:auto">
+                                        <option value="" @selected(! $status)>— Belum dicatat —</option>
                                         @foreach (\App\Enums\StatusPresensiRapat::cases() as $pilihan)
                                             <option value="{{ $pilihan->value }}"
                                                 @selected($status && $status->status === $pilihan)>

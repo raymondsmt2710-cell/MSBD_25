@@ -74,15 +74,15 @@ class DemoSekolahSeeder extends Seeder
 
             $jabatanKetua = Jabatan::firstOrCreate(
                 ['nama_jabatan' => 'Ketua Kelas', 'lingkup' => 'kelas'],
-                ['kuota' => 1, 'urutan' => 1],
+                ['kuota' => 1],
             );
             $jabatanBendahara = Jabatan::firstOrCreate(
                 ['nama_jabatan' => 'Bendahara', 'lingkup' => 'kelas'],
-                ['kuota' => 1, 'urutan' => 2],
+                ['kuota' => 1],
             );
             $jabatanSekretaris = Jabatan::firstOrCreate(
                 ['nama_jabatan' => 'Sekretaris', 'lingkup' => 'kelas'],
-                ['kuota' => 1, 'urutan' => 3],
+                ['kuota' => 1],
             );
 
             $namaSiswa = [

@@ -106,10 +106,10 @@ trait OrganisasiTestSupport
 
 
         $jabatanKelas = [
-            ['nama_jabatan' => 'Ketua Kelas', 'urutan' => 1],
-            ['nama_jabatan' => 'Wakil Ketua', 'urutan' => 2],
-            ['nama_jabatan' => 'Sekretaris', 'urutan' => 3],
-            ['nama_jabatan' => 'Bendahara', 'urutan' => 4],
+            ['nama_jabatan' => 'Ketua Kelas'],
+            ['nama_jabatan' => 'Wakil Ketua'],
+            ['nama_jabatan' => 'Sekretaris'],
+            ['nama_jabatan' => 'Bendahara'],
         ];
 
         $idJabatanKelas = [];
@@ -119,15 +119,14 @@ trait OrganisasiTestSupport
                 'nama_jabatan' => $j['nama_jabatan'],
                 'lingkup' => 'kelas',
                 'kuota' => 1,
-                'urutan' => $j['urutan'],
             ]);
         }
 
         $jabatanOrganisasi = [
-            ['nama_jabatan' => 'Ketua OSIS', 'urutan' => 1],
-            ['nama_jabatan' => 'Wakil Ketua', 'urutan' => 2],
-            ['nama_jabatan' => 'Sekretaris', 'urutan' => 3],
-            ['nama_jabatan' => 'Bendahara', 'urutan' => 4],
+            ['nama_jabatan' => 'Ketua OSIS'],
+            ['nama_jabatan' => 'Wakil Ketua'],
+            ['nama_jabatan' => 'Sekretaris'],
+            ['nama_jabatan' => 'Bendahara'],
         ];
 
         $idJabatanOrganisasi = [];
@@ -137,7 +136,6 @@ trait OrganisasiTestSupport
                 'nama_jabatan' => $j['nama_jabatan'],
                 'lingkup' => 'organisasi',
                 'kuota' => 1,
-                'urutan' => $j['urutan'],
             ]);
         }
 

@@ -37,7 +37,6 @@ class PerangkatController extends Controller
         $fungsiJabatan = DB::table('jabatan')
             ->select('lingkup', 'nama_jabatan', 'kode', 'fungsi', 'kuota')
             ->orderBy('lingkup')
-            ->orderBy('urutan')
             ->orderBy('nama_jabatan')
             ->get();
 
@@ -61,12 +60,12 @@ class PerangkatController extends Controller
 
         $jabatan = DB::table('jabatan')
             ->where('lingkup', 'kelas')
-            ->orderBy('urutan')->orderBy('id_jabatan')
+            ->orderBy('nama_jabatan')->orderBy('id_jabatan')
             ->get();
 
         $pengurus = DB::table('v_pengurus_lengkap')
             ->where('id_kelas', $id)
-            ->orderBy('urutan')
+            ->orderBy('nama_jabatan')
             ->get()
             ->groupBy('id_jabatan');
 
@@ -98,13 +97,13 @@ class PerangkatController extends Controller
 
         $jabatan = DB::table('jabatan')
             ->where('lingkup', 'organisasi')
-            ->orderBy('urutan')->orderBy('id_jabatan')
+            ->orderBy('nama_jabatan')->orderBy('id_jabatan')
             ->get();
 
         $pengurus = DB::table('v_pengurus_organisasi_lengkap')
             ->where('id_organisasi', $id)
             ->where('id_tahun_ajaran', $idTahun)
-            ->orderBy('urutan')
+            ->orderBy('nama_jabatan')
             ->get()
             ->groupBy('id_jabatan');
 

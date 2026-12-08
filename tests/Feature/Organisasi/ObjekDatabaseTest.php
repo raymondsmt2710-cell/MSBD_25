@@ -26,7 +26,7 @@ class ObjekDatabaseTest extends TestCase
         $kolom = array_keys((array) $baris->first());
         $this->assertContains('nama_siswa', $kolom);
         $this->assertContains('nama_jabatan', $kolom);
-        $this->assertContains('urutan', $kolom);
+        $this->assertNotContains('urutan', $kolom);
     }
 
     public function test_view_pengurus_organisasi_lengkap_ada(): void

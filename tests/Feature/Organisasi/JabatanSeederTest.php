@@ -39,10 +39,9 @@ class JabatanSeederTest extends TestCase
         $this->seed(JabatanSeeder::class);
 
         $pertama = DB::connection('mysql')->table('jabatan')
-            ->where('lingkup', 'kelas')->orderBy('urutan')->first();
+            ->where('lingkup', 'kelas')->orderBy('id_jabatan')->first();
 
         $this->assertStringContainsString('Ketua', $pertama->nama_jabatan);
-        $this->assertSame(1, (int) $pertama->urutan);
     }
 
     public function test_setiap_jabatan_punya_kuota_minimal_satu(): void

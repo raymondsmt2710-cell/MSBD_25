@@ -22,13 +22,13 @@ class ModelTest extends TestCase
         $this->assertSame(4, Jabatan::lingkup('organisasi')->count());
     }
 
-    public function test_model_jabatan_urut(): void
+    public function test_model_jabatan_urut_abjad_nama(): void
     {
         $d = $this->seedPerangkat();
 
         $pertama = Jabatan::lingkup('kelas')->urut()->first();
 
-        $this->assertSame(1, (int) $pertama->urutan);
+        $this->assertSame('Bendahara', $pertama->nama_jabatan);
     }
 
     public function test_relasi_pengurus_kelas_ke_siswa_dan_jabatan(): void

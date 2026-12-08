@@ -56,7 +56,7 @@ class KelolaPerangkatController extends Controller
             ->first() ?? abort(404);
 
         $jabatan = DB::table('jabatan')->where('lingkup', 'kelas')
-            ->orderBy('urutan')->orderBy('id_jabatan')->get();
+            ->orderBy('nama_jabatan')->orderBy('id_jabatan')->get();
 
 
         $siswa = DB::table('anggota_kelas as ak')
@@ -210,7 +210,7 @@ class KelolaPerangkatController extends Controller
             ?? 0);
 
         $jabatan = DB::table('jabatan')->where('lingkup', 'organisasi')
-            ->orderBy('urutan')->orderBy('id_jabatan')->get();
+            ->orderBy('nama_jabatan')->orderBy('id_jabatan')->get();
 
 
         $siswa = DB::table('siswa')->where('status', 'aktif')

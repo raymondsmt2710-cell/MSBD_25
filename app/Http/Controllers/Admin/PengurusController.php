@@ -43,7 +43,7 @@ class PengurusController extends AdminController
 
     public function kelas(Kelas $kelas)
     {
-        $jabatan = DB::table('jabatan')->where('lingkup', 'kelas')->orderBy('urutan')->orderBy('nama_jabatan')->get();
+        $jabatan = DB::table('jabatan')->where('lingkup', 'kelas')->orderBy('nama_jabatan')->orderBy('id_jabatan')->get();
 
         $pengurus = DB::table('pengurus_kelas as pk')
             ->join('siswa as s', 's.id_siswa', '=', 'pk.id_siswa')
@@ -112,7 +112,7 @@ class PengurusController extends AdminController
         $idTahun = $this->idTahunAjaranTerpilih($request->query('tahun'));
         abort_if($idTahun === null, 404, 'Belum ada tahun ajaran.');
 
-        $jabatan = DB::table('jabatan')->where('lingkup', 'organisasi')->orderBy('urutan')->orderBy('nama_jabatan')->get();
+        $jabatan = DB::table('jabatan')->where('lingkup', 'organisasi')->orderBy('nama_jabatan')->orderBy('id_jabatan')->get();
 
         $pengurus = DB::table('pengurus_organisasi as po')
             ->join('siswa as s', 's.id_siswa', '=', 'po.id_siswa')

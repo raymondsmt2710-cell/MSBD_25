@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Table('jabatan', key: 'id_jabatan', timestamps: false)]
-#[Fillable(['nama_jabatan', 'kode', 'fungsi', 'lingkup', 'kuota', 'urutan'])]
+#[Fillable(['nama_jabatan', 'kode', 'fungsi', 'lingkup', 'kuota'])]
 class Jabatan extends Model
 {
     public function pengurusKelas(): HasMany
@@ -28,6 +28,6 @@ class Jabatan extends Model
 
     public function scopeUrut($query)
     {
-        return $query->orderBy('urutan')->orderBy('id_jabatan');
+        return $query->orderBy('nama_jabatan')->orderBy('id_jabatan');
     }
 }
